@@ -2,14 +2,14 @@ import { X509Certificate } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { getCACertificates } from 'node:tls';
 
-// Node 24.22.3 includes the November HTTP/2 and TLS security fixes as well as
-// October's Brotli fix and NSS 3.131.1 trust-store update.
-// https://nodejs.org/en/blog/release/v24.22.3
+// Node 24.24.0 includes the December HTTP/2, TLS, and crypto security fixes as
+// well as October's Brotli fix and NSS 3.131.1 trust-store update.
+// https://nodejs.org/en/blog/release/v24.24.0
 export function assertPatchedNode(version) {
   const match = /^(?:v)?(\d+)\.(\d+)\.(\d+)$/.exec(version);
-  const [, major, minor, patch] = match?.map(Number) ?? [];
-  if (major !== 24 || minor < 22 || (minor === 22 && patch < 3)) {
-    throw new Error(`Node ${version} is unsupported. Install Node 24.22.3 or newer in the Node 24 LTS line.`);
+  const [, major, minor] = match?.map(Number) ?? [];
+  if (major !== 24 || minor < 24) {
+    throw new Error(`Node ${version} is unsupported. Install Node 24.24.0 or newer in the Node 24 LTS line.`);
   }
 }
 
