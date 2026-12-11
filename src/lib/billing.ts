@@ -24,7 +24,7 @@ export function clockTimeInput(raw: string, period: "AM" | "PM", timeFormat: "12
   const value = raw.trim();
   const bareClock = /^(\d{1,2}):\d{1,2}$/.exec(value);
   // Hours 0 and 13–23 are unambiguous 24-hour entries; 1–12 still use the toggle.
-  if (timeFormat === "24h" || (bareClock && (Number(bareClock[1]) === 0 || Number(bareClock[1]) > 12))) return value;
+  if (!value || timeFormat === "24h" || (bareClock && (Number(bareClock[1]) === 0 || Number(bareClock[1]) > 12))) return value;
   return `${value}${period}`;
 }
 
@@ -37,52 +37,63 @@ function parseHourlyRate(raw: string): bigint {
   return BigInt(whole || "0") * 100n + BigInt(fraction.padEnd(2, "0"));
 }
 
-function parseUnpaidBreak(raw: string, elapsedMinutes: number, exceedsMessage: string): number {
+function parseUnpaidBreak(raw: string, elapsedMinutes: number): number {
   const value = raw.trim() || "0";
   if (!/^\d+$/.test(value)) throw new Error("Enter unpaid break time as a nonnegative whole number of minutes.");
   const minutes = Number(value);
-  if (!Number.isSafeInteger(minutes) || minutes > elapsedMinutes) throw new Error(exceedsMessage);
+  if (!Number.isSafeInteger(minutes) || minutes > elapsedMinutes) throw new Error("Unpaid break time cannot exceed the total time entered.");
   return minutes;
 }
 
-export function calculateBillableHours(start: string, end: string, hourlyRate: string, unpaidBreak = "0") {
-  let startMinutes: number;
-  let endMinutes: number;
-  try { startMinutes = parseClockTime(start); }
-  catch { throw new Error("Start time: use a time such as 1:30PM or 13:30."); }
-  try { endMinutes = parseClockTime(end); }
-  catch { throw new Error("End time: use a time such as 3:10PM or 15:10."); }
+type TimeEntry = { minuteUnits: bigint; nextDay: boolean };
 
-  const nextDay = endMinutes < startMinutes;
-  const elapsedMinutes = endMinutes - startMinutes + (nextDay ? 1440 : 0);
-  const breakMinutes = parseUnpaidBreak(unpaidBreak, elapsedMinutes, "Unpaid break time cannot exceed the time between start and end.");
-  const billableMinutes = elapsedMinutes - breakMinutes;
+// A null entry is a blank row: it keeps its place so results line up with the inputs.
+function calculatePay(entries: (TimeEntry | null)[], hourlyRate: string, unpaidBreak: string) {
+  const elapsedMinuteUnits = entries.reduce((sum, entry) => sum + (entry?.minuteUnits ?? 0n), 0n);
+  if (!Number.isSafeInteger(Number(elapsedMinuteUnits))) throw new Error("Total hours is too large.");
+  const elapsedMinutes = Number(elapsedMinuteUnits) / Number(MINUTE_SCALE);
+  const breakMinutes = parseUnpaidBreak(unpaidBreak, elapsedMinutes);
+  const billableMinuteUnits = elapsedMinuteUnits - BigInt(breakMinutes) * MINUTE_SCALE;
+  const billableMinutes = Number(billableMinuteUnits) / Number(MINUTE_SCALE);
   const hourlyRateCents = parseHourlyRate(hourlyRate);
-  // Keep money in integer cents and round only after multiplying by exact minutes.
-  const totalCents = (BigInt(billableMinutes) * hourlyRateCents + 30n) / 60n;
-  const billableMinuteUnits = BigInt(billableMinutes) * MINUTE_SCALE;
-  return { elapsedMinutes, breakMinutes, billableMinutes, billableMinuteUnits, hourlyRateCents, totalCents, nextDay };
+  const divisor = 60n * MINUTE_SCALE;
+  // Keep money in integer cents and round once, after adding up the exact time.
+  const totalCents = (billableMinuteUnits * hourlyRateCents + divisor / 2n) / divisor;
+  return {
+    entries: entries.map((entry) => entry && { minutes: Number(entry.minuteUnits) / Number(MINUTE_SCALE), nextDay: entry.nextDay }),
+    elapsedMinutes, breakMinutes, billableMinutes, billableMinuteUnits, hourlyRateCents, totalCents,
+  };
 }
 
-export function calculateTotalHours(totalHours: string, hourlyRate: string, unpaidBreak = "0") {
-  const value = totalHours.trim();
-  if (!/^(?:\d+(?:\.\d{0,4})?|\.\d{1,4})$/.test(value)) {
-    throw new Error("Enter total hours as a nonnegative number with at most four decimal places, such as 7.5.");
-  }
-  const [whole, fraction = ""] = value.split(".");
-  const scale = MINUTE_SCALE;
-  const hourUnits = BigInt(whole || "0") * scale + BigInt(fraction.padEnd(4, "0"));
-  const elapsedMinuteUnits = hourUnits * 60n;
-  if (!Number.isSafeInteger(Number(elapsedMinuteUnits))) throw new Error("Total hours is too large.");
-  const elapsedMinutes = Number(elapsedMinuteUnits) / Number(scale);
-  const breakMinutes = parseUnpaidBreak(unpaidBreak, elapsedMinutes, "Unpaid break time cannot exceed the total hours entered.");
-  const billableMinuteUnits = elapsedMinuteUnits - BigInt(breakMinutes) * scale;
-  const billableMinutes = Number(billableMinuteUnits) / Number(scale);
-  const hourlyRateCents = parseHourlyRate(hourlyRate);
-  const divisor = 60n * scale;
-  // Preserve decimal hours exactly, including fractions of a minute, until final cent rounding.
-  const totalCents = (billableMinuteUnits * hourlyRateCents + divisor / 2n) / divisor;
-  return { elapsedMinutes, breakMinutes, billableMinutes, billableMinuteUnits, hourlyRateCents, totalCents, nextDay: false };
+export function calculateBillableHours(sessions: { start: string; end: string }[], hourlyRate: string, unpaidBreak = "0") {
+  const entries = sessions.map(({ start, end }, index) => {
+    const number = sessions.length > 1 ? ` ${index + 1}` : "";
+    if (number && !start.trim() && !end.trim()) return null;
+    let startMinutes: number;
+    let endMinutes: number;
+    try { startMinutes = parseClockTime(start); }
+    catch { throw new Error(`Start time${number}: use a time such as 1:30PM or 13:30.`); }
+    try { endMinutes = parseClockTime(end); }
+    catch { throw new Error(`End time${number}: use a time such as 3:10PM or 15:10.`); }
+    const nextDay = endMinutes < startMinutes;
+    return { minuteUnits: BigInt(endMinutes - startMinutes + (nextDay ? 1440 : 0)) * MINUTE_SCALE, nextDay };
+  });
+  return calculatePay(entries, hourlyRate, unpaidBreak);
+}
+
+export function calculateTotalHours(hours: string[], hourlyRate: string, unpaidBreak = "0") {
+  const entries = hours.map((raw, index) => {
+    const number = hours.length > 1 ? ` ${index + 1}` : "";
+    const value = raw.trim();
+    if (number && !value) return null;
+    if (!/^(?:\d+(?:\.\d{0,4})?|\.\d{1,4})$/.test(value)) {
+      throw new Error(`Total hours${number}: enter a nonnegative number with at most four decimal places, such as 7.5.`);
+    }
+    const [whole, fraction = ""] = value.split(".");
+    // Preserve decimal hours exactly, including fractions of a minute, until final cent rounding.
+    return { minuteUnits: (BigInt(whole || "0") * MINUTE_SCALE + BigInt(fraction.padEnd(4, "0"))) * 60n, nextDay: false };
+  });
+  return calculatePay(entries, hourlyRate, unpaidBreak);
 }
 
 export function formatBillableDecimalHours(bill: { billableMinuteUnits: bigint; hourlyRateCents: bigint; totalCents: bigint }) {
