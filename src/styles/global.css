@@ -731,9 +731,13 @@ button.crop-handle.w { left: 4px; top: 50%; transform: translateY(-50%); cursor:
 .billing-switch { max-width: 100%; }
 .billing-switch button { min-height: 42px; }
 .billing-switch button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.billing-row { display: flex; align-items: flex-end; gap: 8px; }
+.billing-row-fields { display: grid; flex: 1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; min-width: 0; }
+.billing-row .icon-btn { height: 42px; font-size: 1.2rem; }
 .billing-time-entry { display: flex; gap: 8px; }
 .billing-time-entry input { flex: 1; width: 0; }
 .billing-time-entry .segmented { flex-shrink: 0; }
+.billing-time-entry .segmented button { padding-inline: 10px; }
 
 .status-pill {
   display: inline-flex;
