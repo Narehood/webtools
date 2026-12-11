@@ -120,10 +120,11 @@ export function BillableHoursTool() {
     start: clockTimeInput(session.start, session.startPeriod, timeFormat),
     end: clockTimeInput(session.end, session.endPeriod, timeFormat),
   })), [sessions, timeFormat]);
+  const unfinishedRow = times.findIndex(({ start, end }) => !start !== !end);
   const result = useMemo(() => {
     // Wait for half-finished rows, but let blank added rows leave the running total in place.
     if (!hourlyRate.trim() || (entryMode === "times"
-      ? times.every(({ start }) => !start) || times.some(({ start, end }) => !start !== !end)
+      ? times.every(({ start }) => !start) || unfinishedRow >= 0
       : hours.every((value) => !value.trim()))) return null;
     try {
       const value = entryMode === "times"
@@ -138,7 +139,7 @@ export function BillableHoursTool() {
       }
       return { ok: false as const, message };
     }
-  }, [entryMode, timeFormat, times, hours, hourlyRate, unpaidBreak]);
+  }, [entryMode, timeFormat, times, unfinishedRow, hours, hourlyRate, unpaidBreak]);
   const bill = result?.ok ? result.value : null;
   const decimalHours = bill ? formatBillableDecimalHours(bill) : null;
   const entryLines = bill?.entries.flatMap((entry, index) => {
@@ -236,7 +237,7 @@ export function BillableHoursTool() {
             ) : result && !result.ok ? (
               <p className="lede" role="alert">{result.message}</p>
             ) : (
-              <p className="lede">{entryMode === "hours" ? "Enter total hours and an hourly rate" : rowCount > 1 ? "Enter both a start and end time for each entry, plus an hourly rate," : "Enter a start time, end time, and hourly rate"} to see your total.</p>
+              <p className="lede">{entryMode === "hours" ? "Enter total hours and an hourly rate" : rowCount > 1 && unfinishedRow >= 0 && hourlyRate.trim() ? `Finish or remove time ${unfinishedRow + 1}` : "Enter a start time, end time, and hourly rate"} to see your total.</p>
             )}
           </div>
           {rowCount > 1 && entryLines.length > 0 && <ul className="record-list" aria-label="Times included">{entryLines.map((line) => <li key={line}>{line}</li>)}</ul>}
