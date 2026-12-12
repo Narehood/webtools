@@ -296,21 +296,10 @@ const definitions: [string, string, string, ExtraGroup][] = [
   ],
 ];
 
-const palette: Record<string, [string, string]> = {
-  crypto: ["rgba(185,163,212,.16)", "#b9a3d4"],
-  developer: ["rgba(134,179,199,.16)", "#86b3c7"],
-  text: ["rgba(226,181,122,.16)", "#e2b57a"],
-  network: ["rgba(143,190,154,.16)", "#8fbe9a"],
-  calculators: ["rgba(185,163,212,.16)", "#b9a3d4"],
-  images: ["rgba(226,181,122,.16)", "#e2b57a"],
-  files: ["rgba(224,137,114,.16)", "#e08972"],
-};
-
 export const extraTools: (Tool & { group: ExtraGroup })[] = definitions.map(
   ([slug, name, blurb, group]) => {
     const category =
       group === "formats" || group === "browser" ? "developer" : group;
-    const [tile, tileInk] = palette[category];
-    return { slug, name, blurb, category, local: true, tile, tileInk, group };
+    return { slug, name, blurb, category, local: true, group };
   },
 );

@@ -361,7 +361,9 @@ Decode PEM certificates, CSRs, and OpenSSH public keys (subject, SAN, expiry, fi
 
 ## Settings
 
-Open **Settings** from the sidebar or the header. Light, dark, and system appearance, plus the accent color, are saved in this browser. Star a tool from the sidebar, its card, or its page to pin it under Favorites on the home page and at the top of the sidebar. Favorites can also be removed from Settings. Recent tools stay off until you turn them on in Settings. Press `/` to focus search. Category chips on the home page filter the catalog.
+The Folio library opens in dark mode by default. The sun or moon in the header saves a Light or Dark preference, even when **System** is active. Choose **System** in **Settings** to follow your device again. You can also pick an accent color there. Appearance and favorites stay in this browser.
+
+Press `/` to search the library from any page and Enter to open the first match. Search includes the full catalog even from **Favorites** and **Recent**. Filter by category or **On device only**, and switch between list and grid views. Star a tool to add it to **Favorites**. **Recent** is off by default. Enable it there or in **Settings** to keep the last six tools you opened.
 
 ## Notes
 

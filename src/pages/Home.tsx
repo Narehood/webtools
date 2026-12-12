@@ -1,121 +1,95 @@
-import { useState, type CSSProperties } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { FavoriteButton } from "../components/FavoriteButton";
-import { categories, tools, type Tool, type ToolCategory } from "../data/tools";
 import { Icon } from "../components/Icon";
+import { ToolList, ToolSearch } from "../components/ToolLibrary";
+import { categories, getTool } from "../data/tools";
+import type { LibraryContext } from "../layout/Shell";
+import { catalogTools } from "../lib/catalog";
 import { usePrefs } from "../prefs/Prefs";
 
+const covers = ["billable-hours", "json", "pdf-editor", "convert"].map(getTool).filter(tool => !!tool);
+const titles = { library: "Tool library", favorites: "Favorites", recent: "Recent" };
+const headings = { library: "All tools", favorites: "Starred tools", recent: "Recently used" };
+
 export function Home() {
-  const { query } = useOutletContext<{ query: string }>();
-  const { favorites, recent, recentEnabled } = usePrefs();
-  const [category, setCategory] = useState<ToolCategory | "all">("all");
-  const q = query.trim().toLowerCase();
-  const matches = (tool: Tool) => {
-    if (category !== "all" && tool.category !== category) return false;
-    return `${tool.name} ${tool.blurb} ${tool.category}`.toLowerCase().includes(q);
-  };
-  const visible = tools.filter(matches);
-  const pinned = tools.filter((tool) => tool.featured && matches(tool));
-  const favoriteTools = favorites.map((slug) => tools.find((tool) => tool.slug === slug)).filter((tool): tool is Tool => Boolean(tool)).filter(matches);
-  const recentTools = recentEnabled
-    ? recent
-      .map((slug) => tools.find((tool) => tool.slug === slug))
-      .filter((tool): tool is Tool => Boolean(tool))
-      .filter((tool) => matches(tool) && !favoriteTools.some((favorite) => favorite.slug === tool.slug))
-    : [];
-  const searching = q.length > 0;
-  const categoryLabel = categories.find((item) => item.id === category)?.label ?? "All tools";
+  const { view, localOnly, setLocalOnly, grid, setGrid, searchRef, filters, setFilters } = useOutletContext<LibraryContext>();
+  const { favorites, recent, recentEnabled, setRecentEnabled } = usePrefs();
+  const { query, category } = filters;
+  const searching = query.trim().length > 0;
+  const slugs = searching ? undefined : { library: undefined, favorites, recent: recentEnabled ? recent : [] }[view];
+  const matches = catalogTools({ query, localOnly, slugs });
+  const items = category === "all" ? matches : matches.filter(tool => tool.category === category);
+  const categoryLabel = categories.find(item => item.id === category)?.label;
+  const filtered = searching || localOnly || category !== "all";
+
+  function clearFilters() {
+    setFilters({ query: "", category: "all" });
+    setLocalOnly(false);
+  }
 
   return (
-    <div>
-      <section className="hero">
-        <h1>Handy tools for everyday work</h1>
-        <p>
-          Collection of self-hosted utilities. Images, PDFs, and text stay in this browser; domain and network
-          checks run from this machine. Star a tool to pin it under Favorites. Press / to search.
-        </p>
-      </section>
-      <div className="segment catalog-chips" role="group" aria-label="Categories">
-        {categories.map((item) => (
-          <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>
-            {item.label}
-          </button>
-        ))}
+    <div className="library">
+      <div className="library-intro">
+        <h1>{titles[view]}<span>.</span></h1>
+        <ToolSearch query={query} onChange={query => setFilters({ query, category })} first={items[0]} inputRef={searchRef} />
       </div>
-      {visible.length === 0 ? (
-        <div className="empty">No tools match that search.</div>
-      ) : searching ? (
-        <>
-          <h2 className="section-title">Results</h2>
-          <div className="grid">
-            {visible.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
+      {view === "library" && !filtered && (
+        <nav className="covers" aria-label="Quick access">
+          {covers.map(tool => (
+            <Link key={tool.slug} className="cover" data-category={tool.category} to={`/${tool.slug}`}>
+              <img src={`/folio/${tool.slug}.svg`} width="240" height="135" alt="" />
+              <span>{tool.name}<Icon name="arrow-up-right" /></span>
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="library-bar">
+        <h2 aria-live="polite">
+          {searching ? "Library results" : category === "all" ? headings[view] : categoryLabel}
+          <span>{items.length}</span>
+        </h2>
+        <div className="library-controls">
+          <label className="category-filter">
+            <Icon name="filter" /> {category === "all" ? "Category" : categoryLabel} <Icon name="chevron-down" />
+            <select
+              aria-label="Filter by category"
+              value={category}
+              onChange={event => setFilters({ query, category: event.target.value as typeof category })}
+            >
+              {categories.map(item => (
+                <option key={item.id} value={item.id}>
+                  {item.label} ({item.id === "all" ? matches.length : matches.filter(tool => tool.category === item.id).length})
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="view-switch" role="group" aria-label="Library layout">
+            <button type="button" aria-label="List view" aria-pressed={!grid} onClick={() => setGrid(false)}><Icon name="list" /></button>
+            <button type="button" aria-label="Grid view" aria-pressed={grid} onClick={() => setGrid(true)}><Icon name="grid-view" /></button>
           </div>
-        </>
+        </div>
+      </div>
+      {items.length > 0 ? (
+        <ToolList items={items} grid={grid} />
       ) : (
-        <>
-          {favoriteTools.length > 0 && (
+        <div className="library-empty">
+          {!searching && view === "recent" && !recentEnabled ? (
             <>
-              <h2 className="section-title">Favorites</h2>
-              <div className="grid">
-                {favoriteTools.map((tool) => (
-                  <ToolCard key={tool.slug} tool={tool} />
-                ))}
-              </div>
+              <p>Recent tools are off. You can keep the last six tools you open in this browser.</p>
+              <button className="btn" type="button" onClick={() => setRecentEnabled(true)}>Enable recent tools</button>
+            </>
+          ) : slugs?.length === 0 ? (
+            <>
+              <p>{view === "favorites" ? "Star a tool to add it to Favorites." : "Tools you open will appear here."}</p>
+              <Link className="btn" to="/">Browse library</Link>
+            </>
+          ) : (
+            <>
+              <p>No matching tools.</p>
+              <button className="btn ghost" type="button" onClick={clearFilters}>Clear filters</button>
             </>
           )}
-          {recentTools.length > 0 && (
-            <>
-              <h2 className="section-title">Recent</h2>
-              <div className="grid">
-                {recentTools.map((tool) => (
-                  <ToolCard key={tool.slug} tool={tool} />
-                ))}
-              </div>
-            </>
-          )}
-          {category === "all" && pinned.length > 0 && (
-            <>
-              <h2 className="section-title">Featured tools</h2>
-              <div className="grid">
-                {pinned.map((tool) => (
-                  <ToolCard key={tool.slug} tool={tool} />
-                ))}
-              </div>
-            </>
-          )}
-          <h2 className="section-title">{category === "all" ? "All the tools" : categoryLabel}</h2>
-          <div className="grid">
-            {visible.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </>
+        </div>
       )}
     </div>
-  );
-}
-
-function ToolCard({ tool }: { tool: Tool }) {
-  return (
-    <article className="card">
-      <div className="card-top">
-        <span
-          className="icon-tile"
-          style={{ "--tile": tool.tile, "--tile-ink": tool.tileInk } as CSSProperties}
-        >
-          <Icon name={tool.slug} />
-        </span>
-        <FavoriteButton slug={tool.slug} />
-      </div>
-      <Link to={`/${tool.slug}`} className="card-link">
-        <h2>{tool.name}</h2>
-        <p>{tool.blurb}</p>
-      </Link>
-      <span className={`badge ${tool.local ? "local" : "network"}`}>
-        {tool.local ? "On device" : "This server"}
-      </span>
-    </article>
   );
 }

@@ -27,7 +27,7 @@ export class ToolErrorBoundary extends Component<Props, State> {
       return (
         <header className="tool-head">
           <h1>This tool could not load</h1>
-          <p className="lede">Go back to all tools or pick another item in the sidebar. A refresh also clears it.</p>
+          <p className="lede">Try refreshing the page or choose another tool from the library.</p>
         </header>
       );
     }

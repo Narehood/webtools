@@ -1,5 +1,6 @@
 export function Icon({ name }: { name: string }) {
   const common = {
+    "aria-hidden": true,
     width: 22,
     height: 22,
     viewBox: "0 0 24 24",
@@ -39,6 +40,7 @@ export function Icon({ name }: { name: string }) {
           <path d="M10 14h4" />
         </svg>
       );
+    case "eta":
     case "status":
       return (
         <svg {...common}>
@@ -166,6 +168,7 @@ export function Icon({ name }: { name: string }) {
           <path d="M4 8l8 6 8-6" />
         </svg>
       );
+    case "safelink":
     case "url":
       return (
         <svg {...common}>
@@ -404,13 +407,72 @@ export function Icon({ name }: { name: string }) {
       return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M12 5v14" /><path d="m3 16 4-4 3 3" /><path d="M15 9h3M15 12h3M15 15h3" /></svg>;
     case "favicon":
       return <svg {...common}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="m12 6 2 4 4 .5-3 3 .5 4.5-3.5-2-3.5 2 .5-4.5-3-3 4-.5Z" /></svg>;
-    case "settings":
+    case "search":
+      return <svg {...common}><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 4.5 4.5" /></svg>;
+    case "close":
+      return <svg {...common}><path d="m6 6 12 12M6 18 18 6" /></svg>;
+    case "arrow-left":
+      return <svg {...common}><path d="M20 12H4m6-6-6 6 6 6" /></svg>;
+    case "arrow-up-right":
+      return <svg {...common}><path d="M6 18 18 6M6 6h12v12" /></svg>;
+    case "chevron-down":
+      return <svg {...common}><path d="m6 9 6 6 6-6" /></svg>;
+    case "filter":
+      return <svg {...common}><path d="M3 7h5m4 0h9M3 17h10m4 0h4" /><circle cx="10" cy="7" r="2" /><circle cx="15" cy="17" r="2" /></svg>;
+    case "laptop":
+      return <svg {...common}><path d="M4 17V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v11M2 18h20l-1 1H3Z" /></svg>;
+    case "server":
+      return <svg {...common}><path d="M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1" /></svg>;
+    case "list":
+      return <svg {...common}><path d="M8 6h13M8 12h13M8 18h13M3 6h.5m-.5 6h.5m-.5 6h.5" /></svg>;
+    case "grid-view":
+      return <svg {...common}><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>;
+    case "sun":
       return (
         <svg {...common}>
           <circle cx="12" cy="12" r="3" />
           <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
         </svg>
       );
+    case "moon":
+      return <svg {...common}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z" /></svg>;
+    case "settings":
+      return (
+        <svg {...common}>
+          <path d="m10 2-.6 2.4-2 .9-2.2-1.1-2.4 4.1 1.9 1.6v3.8l-1.9 1.6 2.4 4.1 2.2-1.1 2 .9L10 22h4l.6-2.8 2-.9 2.2 1.1 2.4-4.1-1.9-1.6V9.9l1.9-1.6-2.4-4.1-2.2 1.1-2-.9L14 2Z" />
+          <circle cx="12" cy="12" r="3.25" />
+        </svg>
+      );
+    case "ascii":
+      return <svg {...common}><path d="M3 18 9 5l6 13M5 14h8m3-3h5m-5 4h5m-5-8h5" /></svg>;
+    case "roman":
+      return <svg {...common}><path d="M3 6h5m-5 12h5M5.5 6v12M11 6l5 12 5-12" /></svg>;
+    case "math":
+      return <svg {...common}><path d="M3 7h7M6.5 3.5v7M15 7h6M4 15l5 5m0-5-5 5m11-3.5h6m-6 3h6" /></svg>;
+    case "stopwatch":
+      return <svg {...common}><circle cx="12" cy="14" r="7.5" /><path d="M10 3h4m-2 0v3m0 8 3-3m3-2 2-2" /></svg>;
+    case "phone":
+      return <svg {...common}><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>;
+    case "iban":
+      return <svg {...common}><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4" /></svg>;
+    case "nato":
+    case "numeronym":
+    case "unicode":
+      return <svg {...common}><path d="M4 8V5h16v3m-8-3v14m-4 0h8" /></svg>;
+    case "binary":
+    case "obfuscate":
+      return <svg {...common}><rect x="3" y="6" width="8" height="12" rx="4" /><path d="M15 9l3-3v12m-3 0h6" /></svg>;
+    case "emoji":
+      return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M8 14q4 5 8 0M9 9h.1m5.9 0h.1" /></svg>;
+    case "email-normalizer":
+      return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 6 8 7 8-7" /></svg>;
+    case "device":
+    case "user-agent":
+      return <svg {...common}><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M12 17v3m-4 0h8" /></svg>;
+    case "keycode":
+      return <svg {...common}><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 10h.5m3.5 0h.5m3.5 0h.5m3.5 0h.5M8 14h8" /></svg>;
+    case "benchmark":
+      return <svg {...common}><path d="M3 18h18M6 14v-4m6 4V5m6 9V8" /></svg>;
     default:
       return (
         <svg {...common}>

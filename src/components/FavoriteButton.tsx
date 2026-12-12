@@ -1,4 +1,5 @@
 import { usePrefs } from "../prefs/Prefs";
+import { getTool } from "../data/tools";
 
 export function FavoriteButton({ slug }: { slug: string }) {
   const { isFavorite, toggleFavorite } = usePrefs();
@@ -8,12 +9,8 @@ export function FavoriteButton({ slug }: { slug: string }) {
       type="button"
       className={`fav-btn${on ? " on" : ""}`}
       aria-pressed={on}
-      aria-label={on ? "Remove from favorites" : "Add to favorites"}
-      onClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        toggleFavorite(slug);
-      }}
+      aria-label={on ? `Remove ${getTool(slug)?.name} from favorites` : `Add ${getTool(slug)?.name} to favorites`}
+      onClick={() => toggleFavorite(slug)}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path

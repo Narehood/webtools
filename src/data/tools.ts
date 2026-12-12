@@ -8,9 +8,6 @@ export type Tool = {
   blurb: string;
   category: ToolCategory;
   local: boolean;
-  featured?: boolean;
-  tile: string;
-  tileInk: string;
 };
 
 export const categories: { id: ToolCategory | "all"; label: string }[] = [
@@ -32,8 +29,6 @@ export const tools: Tool[] = [
     blurb: "Read a QR code from a dropped or pasted image. Decode its contents in this tab.",
     category: "files",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "pdf-editor",
@@ -41,9 +36,6 @@ export const tools: Tool[] = [
     blurb: "View, annotate, fill and sign PDFs. Arrange pages, add text, draw, and highlight locally.",
     category: "files",
     local: true,
-    featured: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "pdf",
@@ -51,9 +43,6 @@ export const tools: Tool[] = [
     blurb: "Combine PDFs, extract pages, reorder, and rotate. Your documents stay here.",
     category: "files",
     local: true,
-    featured: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "domain-health",
@@ -61,9 +50,6 @@ export const tools: Tool[] = [
     blurb: "One report for site status, DNS, TLS, headers, mail authentication, and site files.",
     category: "network",
     local: false,
-    featured: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "docker-compose",
@@ -71,8 +57,6 @@ export const tools: Tool[] = [
     blurb: "Convert a Docker run command into Compose YAML, with clear unsupported-option errors.",
     category: "developer",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "date-calculator",
@@ -80,8 +64,6 @@ export const tools: Tool[] = [
     blurb: "Count days and weekdays between dates, or add and subtract calendar or working days.",
     category: "calculators",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "interest-calculator",
@@ -89,8 +71,6 @@ export const tools: Tool[] = [
     blurb: "Project simple or compound interest, recurring savings, and loan payments. Compare rates and export schedules.",
     category: "calculators",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "image-palette",
@@ -98,8 +78,6 @@ export const tools: Tool[] = [
     blurb: "Sample pixels and extract a color palette from an image, with copyable HEX, RGB, and HSL.",
     category: "images",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "favicon",
@@ -107,8 +85,6 @@ export const tools: Tool[] = [
     blurb: "Create common PNG icon sizes and a favicon.ico in one downloadable ZIP package.",
     category: "images",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "photo-repair",
@@ -116,9 +92,6 @@ export const tools: Tool[] = [
     blurb: "Restore large photo ZIPs, correct color, rotate scans, and repair damage with optional cloud AI.",
     category: "images",
     local: false,
-    featured: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "photo-color",
@@ -126,9 +99,6 @@ export const tools: Tool[] = [
     blurb: "Remove yellow and faded casts from scanned prints and negatives, one photo or a whole batch.",
     category: "images",
     local: true,
-    featured: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "background",
@@ -136,9 +106,6 @@ export const tools: Tool[] = [
     blurb: "Knock out a flat studio backdrop. The file never leaves this browser.",
     category: "images",
     local: true,
-    featured: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "convert",
@@ -146,9 +113,6 @@ export const tools: Tool[] = [
     blurb: "PNG, JPEG, WebP, or AVIF. Encoded on-device with the canvas API.",
     category: "images",
     local: true,
-    featured: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "compress",
@@ -156,8 +120,6 @@ export const tools: Tool[] = [
     blurb: "Dial quality down and compare file size before you download.",
     category: "images",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "resize",
@@ -165,8 +127,6 @@ export const tools: Tool[] = [
     blurb: "Drag a crop on the image, locked or free, then scale it. Still on-device.",
     category: "images",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "exif-view",
@@ -174,8 +134,6 @@ export const tools: Tool[] = [
     blurb: "Inspect camera, GPS, and capture tags. The photo never leaves this browser.",
     category: "images",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "exif",
@@ -183,8 +141,6 @@ export const tools: Tool[] = [
     blurb: "Read GPS and camera tags, then download a copy with the metadata gone.",
     category: "images",
     local: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "status",
@@ -192,9 +148,6 @@ export const tools: Tool[] = [
     blurb: "Ask this host whether a URL is up, and how long it took to answer.",
     category: "network",
     local: false,
-    featured: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "ssl",
@@ -202,9 +155,6 @@ export const tools: Tool[] = [
     blurb: "Issuer, expiry, and days left — checked from this machine over TLS.",
     category: "network",
     local: false,
-    featured: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "whois",
@@ -212,9 +162,6 @@ export const tools: Tool[] = [
     blurb: "Registrar, dates, and nameservers for a domain — queried from this machine.",
     category: "network",
     local: false,
-    featured: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "dns",
@@ -222,8 +169,6 @@ export const tools: Tool[] = [
     blurb: "Inspect DNS records and compare answers and TTLs across local and public resolvers.",
     category: "network",
     local: false,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "headers",
@@ -231,8 +176,6 @@ export const tools: Tool[] = [
     blurb: "Follow the hop chain and read response headers from this host.",
     category: "network",
     local: false,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "site-files",
@@ -240,8 +183,6 @@ export const tools: Tool[] = [
     blurb: "robots.txt and security.txt, fetched from this machine over HTTPS.",
     category: "network",
     local: false,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "mail",
@@ -249,8 +190,6 @@ export const tools: Tool[] = [
     blurb: "MX, SPF, DMARC, and common DKIM selectors for a domain.",
     category: "network",
     local: false,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "port",
@@ -258,9 +197,6 @@ export const tools: Tool[] = [
     blurb: "Can this host reach one hostname and port over TCP?",
     category: "network",
     local: false,
-    featured: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "egress",
@@ -268,8 +204,6 @@ export const tools: Tool[] = [
     blurb: "Public IP this container uses, next to what the browser sees.",
     category: "network",
     local: false,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "ptr",
@@ -277,8 +211,6 @@ export const tools: Tool[] = [
     blurb: "PTR names for an IPv4 or IPv6 address from this resolver.",
     category: "network",
     local: false,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "cidr",
@@ -286,8 +218,6 @@ export const tools: Tool[] = [
     blurb: "Network, broadcast, range, and whether an IP sits in the prefix.",
     category: "network",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "url",
@@ -295,9 +225,6 @@ export const tools: Tool[] = [
     blurb: "Remove tracking parameters, inspect URL components, and edit query parameters.",
     category: "developer",
     local: true,
-    featured: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "diff",
@@ -305,9 +232,6 @@ export const tools: Tool[] = [
     blurb: "Compare text lines or JSON values, ignoring formatting and object-key order.",
     category: "text",
     local: true,
-    featured: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "json",
@@ -315,8 +239,6 @@ export const tools: Tool[] = [
     blurb: "Pretty-print, minify, or catch a syntax error before it ships.",
     category: "developer",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "data",
@@ -324,8 +246,6 @@ export const tools: Tool[] = [
     blurb: "Convert tabular and config formats in this tab.",
     category: "developer",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "regex",
@@ -333,8 +253,6 @@ export const tools: Tool[] = [
     blurb: "Try a pattern against a sample and see the matches.",
     category: "developer",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "case",
@@ -342,8 +260,6 @@ export const tools: Tool[] = [
     blurb: "Title, camel, snake, kebab, and the rest — instantly.",
     category: "text",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "ids",
@@ -351,8 +267,6 @@ export const tools: Tool[] = [
     blurb: "Fresh v4 IDs, short NanoIDs, and URL slugs from a title.",
     category: "developer",
     local: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "timestamp",
@@ -360,8 +274,6 @@ export const tools: Tool[] = [
     blurb: "Unix seconds, milliseconds, ISO, and your local clock.",
     category: "calculators",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "cron",
@@ -369,8 +281,6 @@ export const tools: Tool[] = [
     blurb: "Build a five-field schedule, read its meaning, and inspect upcoming runs.",
     category: "developer",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "qr",
@@ -378,8 +288,6 @@ export const tools: Tool[] = [
     blurb: "Turn a URL or snippet into a scannable square. Drawn locally.",
     category: "text",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "wifi",
@@ -387,8 +295,6 @@ export const tools: Tool[] = [
     blurb: "SSID and password into a scannable WIFI: code. Drawn locally.",
     category: "text",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "chmod",
@@ -396,8 +302,6 @@ export const tools: Tool[] = [
     blurb: "Unix permission bits as octal, symbolic, and checkboxes.",
     category: "developer",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "units",
@@ -405,9 +309,6 @@ export const tools: Tool[] = [
     blurb: "Length, mass, volume, temperature, and digital storage — SI and binary.",
     category: "calculators",
     local: true,
-    featured: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "billable-hours",
@@ -415,9 +316,6 @@ export const tools: Tool[] = [
     blurb: "Start and end times or total hours, unpaid breaks, and an hourly rate into total pay.",
     category: "calculators",
     local: true,
-    featured: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "color",
@@ -425,8 +323,6 @@ export const tools: Tool[] = [
     blurb: "Check WCAG contrast and copy hex from a pair of colors.",
     category: "images",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "count",
@@ -434,8 +330,6 @@ export const tools: Tool[] = [
     blurb: "Words, characters, lines, and a rough reading time. Counted in this tab.",
     category: "text",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "bases",
@@ -443,8 +337,6 @@ export const tools: Tool[] = [
     blurb: "Convert arbitrary-size integers between positional bases 2 through 64.",
     category: "calculators",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "encode",
@@ -452,8 +344,6 @@ export const tools: Tool[] = [
     blurb: "URL encoding and HTML entities, in both directions.",
     category: "developer",
     local: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "lorem",
@@ -461,8 +351,6 @@ export const tools: Tool[] = [
     blurb: "Placeholder paragraphs with a length you choose.",
     category: "text",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "lines",
@@ -470,8 +358,6 @@ export const tools: Tool[] = [
     blurb: "Sort, dedupe, reverse, trim, or number the lines in a paste.",
     category: "text",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "percent",
@@ -479,8 +365,6 @@ export const tools: Tool[] = [
     blurb: "Percent of a total, a share of a whole, and percent change.",
     category: "calculators",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "zones",
@@ -488,8 +372,6 @@ export const tools: Tool[] = [
     blurb: "One local time across common zones, plus a custom zone or UTC offset.",
     category: "calculators",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "color-convert",
@@ -497,8 +379,6 @@ export const tools: Tool[] = [
     blurb: "The same color as hex, RGB, and HSL.",
     category: "images",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "markdown",
@@ -506,8 +386,6 @@ export const tools: Tool[] = [
     blurb: "Render Markdown in this tab and copy or download the generated HTML.",
     category: "text",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "aspect",
@@ -515,8 +393,6 @@ export const tools: Tool[] = [
     blurb: "Simplify a width and height, then scale to a new size.",
     category: "calculators",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "hash",
@@ -524,8 +400,6 @@ export const tools: Tool[] = [
     blurb: "SHA-2, SHA-3, SHA-1, MD5, and RIPEMD-160 in your browser.",
     category: "crypto",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "checksum",
@@ -533,8 +407,6 @@ export const tools: Tool[] = [
     blurb: "Drop any file and hash it locally in your browser.",
     category: "files",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "jwt",
@@ -542,8 +414,6 @@ export const tools: Tool[] = [
     blurb: "Decode header and payload in this browser. No verification, no upload.",
     category: "crypto",
     local: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "base64",
@@ -551,8 +421,6 @@ export const tools: Tool[] = [
     blurb: "Encode or decode text in the browser. Handy for data URLs.",
     category: "crypto",
     local: true,
-    tile: "rgba(224,137,114,.16)",
-    tileInk: "#e08972",
   },
   {
     slug: "passphrase",
@@ -560,8 +428,6 @@ export const tools: Tool[] = [
     blurb: "A few random words you can actually remember. Drawn in this tab.",
     category: "crypto",
     local: true,
-    tile: "rgba(143,190,154,.16)",
-    tileInk: "#8fbe9a",
   },
   {
     slug: "hmac",
@@ -569,8 +435,6 @@ export const tools: Tool[] = [
     blurb: "Compute HMAC with SHA-2, SHA-3, SHA-1, MD5, or RIPEMD-160 locally.",
     category: "crypto",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
   {
     slug: "password",
@@ -578,8 +442,6 @@ export const tools: Tool[] = [
     blurb: "Cryptographically random strings with length and character controls.",
     category: "crypto",
     local: true,
-    tile: "rgba(226,181,122,.16)",
-    tileInk: "#e2b57a",
   },
   {
     slug: "totp",
@@ -587,8 +449,6 @@ export const tools: Tool[] = [
     blurb: "Authenticator codes and bcrypt basic-auth hashes, on device.",
     category: "crypto",
     local: true,
-    tile: "rgba(134,179,199,.16)",
-    tileInk: "#86b3c7",
   },
   {
     slug: "pem",
@@ -596,8 +456,6 @@ export const tools: Tool[] = [
     blurb: "Decode PEM certs, CSRs, and SSH public keys in this browser.",
     category: "crypto",
     local: true,
-    tile: "rgba(185,163,212,.16)",
-    tileInk: "#b9a3d4",
   },
 ];
 

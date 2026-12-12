@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 135">
+<defs>
+<filter id="shade-json" x="-50%" y="-50%" width="200%" height="220%">
+<feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#7851cd" flood-opacity=".3"/>
+</filter>
+</defs>
+<g filter="url(#shade-json)">
+<linearGradient id="violet" x2=".75" y2="1">
+<stop offset="0" stop-color="#c6abff"/>
+<stop offset="0.5" stop-color="#9f72fb"/>
+<stop offset="1" stop-color="#6832d2"/>
+</linearGradient>
+<linearGradient id="edge" x2=".75" y2="1">
+<stop offset="0" stop-color="#8345eb"/>
+<stop offset="0.3333" stop-color="#5025bd"/>
+<stop offset="0.6666" stop-color="#6029c7"/>
+<stop offset="1" stop-color="#422299"/>
+</linearGradient>
+<g transform="translate(121 66) rotate(-10) skewX(-8)">
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-4 5) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-3 4) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-2 3) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-1 2) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(0 1) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(1 0) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(2 -1) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(3 -2) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(4 -3) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#violet)" stroke="#dfccff" stroke-width="1.4" stroke-linejoin="round" transform="translate(5 -4) scale(1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-4 5) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-3 4) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-2 3) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(-1 2) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(0 1) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(1 0) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(2 -1) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(3 -2) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#edge)" stroke="none" stroke-width="1.4" stroke-linejoin="round" transform="translate(4 -3) scale(-1 1)"/>
+<path d="M-12-45H-24Q-42-45-42-27V-17Q-42-8-54-8V8Q-42 8-42 17V27Q-42 45-24 45H-12V29H-19Q-25 29-25 22V15Q-25 4-34 0Q-25-4-25-15V-22Q-25-29-19-29H-12Z" fill="url(#violet)" stroke="#dfccff" stroke-width="1.4" stroke-linejoin="round" transform="translate(5 -4) scale(-1 1)"/>
+<circle r="6.5" cy="1" fill="#6732d2"/>
+<circle r="6.5" cx="2" cy="-2" fill="#ad80ff"/>
+</g>
+</g>
+</svg>
