@@ -22,7 +22,7 @@ export function Settings() {
 
       <section className="panel stack">
         <h2>Appearance</h2>
-        <p className="lede">Light, dark, or match this device.</p>
+        <p className="lede">Dark is the default. Choose System to follow this device.</p>
         <div className="segment" role="group" aria-label="Color mode">
           {themes.map((item) => (
             <button
@@ -39,7 +39,7 @@ export function Settings() {
 
       <section className="panel stack">
         <h2>Accent</h2>
-        <p className="lede">Used for buttons, the active tool, and favorite stars.</p>
+        <p className="lede">Used for buttons, navigation, and favorite stars.</p>
         <div className="accent-grid">
           {ACCENTS.map((item) => (
             <button
@@ -68,7 +68,7 @@ export function Settings() {
       <section className="panel stack">
         <h2>Favorites</h2>
         <p className="lede">
-          Hover a tool in the sidebar and click the star, or star it on the home page or its own page. Favorites stay at the top of the sidebar and the home page.
+          Select the star beside a tool in the library or on its page to add it to Favorites.
         </p>
         {saved.length === 0 ? (
           <p className="record-empty">No favorites yet.</p>
@@ -93,7 +93,7 @@ export function Settings() {
 
       <section className="panel stack">
         <h2>Recent</h2>
-        <p className="lede">Off until you turn it on. The last few tools you open then show on the home page and in the sidebar.</p>
+        <p className="lede">Off by default. Turn it on to see the last six tools you opened under Recent.</p>
         <div className="segment" role="group" aria-label="Recent tools">
           <button type="button" aria-pressed={!recentEnabled} onClick={() => setRecentEnabled(false)}>
             Off

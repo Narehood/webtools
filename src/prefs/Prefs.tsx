@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { getTool } from "../data/tools";
-import { accentInk } from "../lib/contrast";
+import { accentInk, contrastRatio } from "../lib/contrast";
 export { accentInk } from "../lib/contrast";
 
 export type ThemeMode = "light" | "dark" | "system";
 
-export const ACCENT_DEFAULT = "#1ea54c";
+export const ACCENT_DEFAULT = "#2f54e9";
 
 export const ACCENTS = [
+  { id: "folio", label: "Folio", value: ACCENT_DEFAULT },
   { id: "green", label: "Green", value: "#1ea54c" },
   { id: "teal", label: "Teal", value: "#0f766e" },
   { id: "blue", label: "Blue", value: "#0369a1" },
@@ -110,9 +111,12 @@ export function applyPrefs(theme: ThemeMode, accent: string) {
   root.dataset.theme = resolved;
   root.style.colorScheme = resolved;
   root.style.setProperty("--accent", safe);
+  // A custom background color may need more contrast as navigation text.
+  const readableAccent = resolved === "dark"
+    ? "color-mix(in srgb, var(--accent) 46%, white)"
+    : contrastRatio(safe, "#fcfcfb") >= 4.5 ? safe : "color-mix(in srgb, var(--accent) 44%, black)";
+  root.style.setProperty("--accent-text", readableAccent);
   root.style.setProperty("--accent-dim", hexToRgba(safe, 0.16));
-  root.style.setProperty("--brass", safe);
-  root.style.setProperty("--brass-dim", hexToRgba(safe, 0.16));
   root.style.setProperty("--accent-ink", accentInk(safe));
 }
 

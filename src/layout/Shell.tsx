@@ -1,170 +1,124 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { categories, getTool, tools, type Tool } from "../data/tools";
+import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
+import { Link, NavLink, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { FavoriteButton } from "../components/FavoriteButton";
 import { Icon } from "../components/Icon";
 import { ToolErrorBoundary } from "../components/ToolErrorBoundary";
+import { ToolFinder } from "../components/ToolLibrary";
+import { categories, getTool } from "../data/tools";
 import { usePrefs } from "../prefs/Prefs";
 
-function NavTools({ tools: items, onOpen }: { tools: Tool[]; onOpen: () => void }) {
-  return (
-    <div className="nav-list">
-      {items.map((tool) => (
-        <div className="nav-row" key={tool.slug}>
-          <NavLink
-            to={`/${tool.slug}`}
-            className={({ isActive }) => `nav-tool${isActive ? " active" : ""}`}
-            onClick={onOpen}
-          >
-            <Icon name={tool.slug} />
-            {tool.name}
-          </NavLink>
-          <FavoriteButton slug={tool.slug} />
-        </div>
-      ))}
-    </div>
-  );
-}
+const views = { library: "Library", favorites: "Favorites", recent: "Recent" };
+
+export type LibraryContext = {
+  view: keyof typeof views;
+  localOnly: boolean;
+  setLocalOnly: (value: boolean) => void;
+  grid: boolean;
+  setGrid: (value: boolean) => void;
+  searchRef: RefObject<HTMLInputElement | null>;
+};
 
 export function Shell() {
-  const [query, setQuery] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { favorites, recent, recentEnabled, rememberTool } = usePrefs();
+  const { rememberTool, setTheme } = usePrefs();
+  const [localOnly, setLocalOnly] = useState(false);
+  const [grid, setGrid] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const [finding, setFinding] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
-  const slug = location.pathname.split("/")[1];
-  const current = slug ? getTool(slug) : undefined;
-  const grouped = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matches = (tool: Tool) => !q || `${tool.name} ${tool.blurb}`.toLowerCase().includes(q);
-    const favoriteTools = favorites.map((item) => getTool(item)).filter((tool): tool is Tool => Boolean(tool)).filter(matches);
-    const recentTools = recentEnabled
-      ? recent
-        .map((item) => getTool(item))
-        .filter((tool): tool is Tool => Boolean(tool))
-        .filter((tool) => matches(tool) && !favoriteTools.some((favorite) => favorite.slug === tool.slug))
-      : [];
-    const groups = categories
-      .filter((category) => category.id !== "all")
-      .map((category) => ({
-        ...category,
-        tools: tools.filter((tool) => tool.category === category.id && matches(tool)),
-      }))
-      .filter((group) => group.tools.length > 0);
-    return { favoriteTools, recentTools, groups };
-  }, [query, favorites, recent, recentEnabled]);
+  const [params] = useSearchParams();
+  const tab = params.get("view");
+  const library = location.pathname === "/";
+  const view = library && (tab === "favorites" || tab === "recent") ? tab : "library";
+  const current = getTool(location.pathname.slice(1).replace(/\/$/, ""));
+  const category = categories.find(item => item.id === current?.category);
 
   useEffect(() => {
     if (current) rememberTool(current.slug);
   }, [current, rememberTool]);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+    setFinding(false);
+  }, [location.key]);
+
+  useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape" && document.activeElement === searchRef.current) {
-        searchRef.current?.blur();
-        return;
-      }
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
       const target = event.target;
-      if (target instanceof HTMLElement) {
-        const tag = target.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) return;
-      }
+      if (target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable)) return;
       event.preventDefault();
-      searchRef.current?.focus();
-      searchRef.current?.select();
+      if (searchRef.current) {
+        searchRef.current.focus();
+        searchRef.current.select();
+      } else {
+        setFinding(true);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
   return (
-    <div className={`app${menuOpen ? " nav-open" : ""}`}>
-      <button className="scrim" aria-label="Close menu" onClick={closeMenu} />
-      <aside className="sidebar">
-        <Link to="/" className="brand" onClick={closeMenu}>
-          <span className="brand-mark">W</span>
-          <span>
-            <span className="brand-name">WebTools</span>
-            <span className="brand-sub">Handy tools, on your machine</span>
-          </span>
-        </Link>
-        <div className="sidebar-scroll">
-        {grouped.favoriteTools.length > 0 && (
-          <div>
-            <div className="nav-label">Favorites</div>
-            <NavTools tools={grouped.favoriteTools} onOpen={() => { setQuery(""); closeMenu(); }} />
+    <>
+      <header className="masthead">
+        <div className="folio-width masthead-inner">
+          <Link to="/" className="brand" aria-label="WebTools home">
+            <img src="/qutzl-logo.png" width="38" height="38" alt="Qutzl" />
+            WebTools
+          </Link>
+          <nav className="library-tabs" aria-label="Tool library">
+            {Object.entries(views).map(([key, label]) => (
+              <Link
+                key={key}
+                to={key === "library" ? "/" : `/?view=${key}`}
+                aria-current={library && view === key ? "page" : undefined}
+              >{label}</Link>
+            ))}
+          </nav>
+          <div className="masthead-actions">
+            {library ? (
+              <button
+                type="button"
+                className="device-filter"
+                aria-pressed={localOnly}
+                aria-label="On device only"
+                title="Show only tools that run on this device"
+                onClick={() => setLocalOnly(!localOnly)}
+              >
+                <Icon name="laptop" /><span>On device only</span>
+              </button>
+            ) : (
+              <button className="icon-btn" type="button" aria-label="Search tools" title="Search tools (/)" onClick={() => setFinding(true)}>
+                <Icon name="search" />
+              </button>
+            )}
+            <button
+              type="button"
+              className="icon-btn theme-toggle"
+              onClick={() => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark")}
+            >
+              <span className="to-light" title="Switch to light mode"><Icon name="sun" /><span className="sr-only">Switch to light mode</span></span>
+              <span className="to-dark" title="Switch to dark mode"><Icon name="moon" /><span className="sr-only">Switch to dark mode</span></span>
+            </button>
+            <NavLink to="/settings" className="icon-btn" aria-label="Settings" title="Settings"><Icon name="settings" /></NavLink>
           </div>
-        )}
-        {grouped.recentTools.length > 0 && (
-          <div>
-            <div className="nav-label">Recent</div>
-            <NavTools tools={grouped.recentTools} onOpen={() => { setQuery(""); closeMenu(); }} />
-          </div>
-        )}
-        {grouped.groups.map((group) => (
-          <div key={group.id}>
-            <div className="nav-label">{group.label}</div>
-            <NavTools tools={group.tools} onOpen={() => { setQuery(""); closeMenu(); }} />
-          </div>
-        ))}
         </div>
-        <div className="sidebar-foot">
-          <NavLink to="/settings" className={({ isActive }) => `nav-tool${isActive ? " active" : ""}`} onClick={closeMenu}>
-            <Icon name="settings" />
-            Settings
-          </NavLink>
-        </div>
-      </aside>
-      <header className="header">
-        <button className="menu-btn" type="button" aria-label="Open menu" onClick={() => setMenuOpen(true)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
-        <div className="search-wrap">
-          <input
-            ref={searchRef}
-            className="search"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              if (location.pathname !== "/") navigate("/");
-            }}
-            placeholder="Search tools…"
-            aria-label="Search tools"
-            title="Press / to search"
-          />
-        </div>
-        <div className="privacy">
-          <span className="dot" />
-          {current?.local === false ? "Runs on this server" : "Local-first"}
-        </div>
-        <NavLink to="/settings" className={({ isActive }) => `icon-btn${isActive ? " active" : ""}`} aria-label="Settings">
-          <Icon name="settings" />
-        </NavLink>
       </header>
-      <main className="main">
-        <div className="main-inner">
-          {current && (
-            <div className="crumb">
-              <Link to="/" className="back">
-                All tools
-              </Link>
-              <strong> / {current.name}</strong>
-              <FavoriteButton slug={current.slug} />
-            </div>
-          )}
-          <ToolErrorBoundary resetKey={location.pathname}>
-            <Suspense fallback={<p className="lede" role="status">Loading tool...</p>}><Outlet context={{ query }} /></Suspense>
-          </ToolErrorBoundary>
-        </div>
+      {finding && <ToolFinder onDismiss={() => setFinding(false)} />}
+      <main className="folio-width main">
+        {current && (
+          <div className="crumb">
+            <Link to="/" className="back"><Icon name="arrow-left" /> Library</Link>
+            <span>/</span> {category?.label}
+            <FavoriteButton slug={current.slug} />
+          </div>
+        )}
+        <ToolErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<p className="lede" role="status">Loading tool…</p>}>
+            <Outlet key={library ? location.key : undefined} context={{ view, localOnly, setLocalOnly, grid, setGrid, searchRef } satisfies LibraryContext} />
+          </Suspense>
+        </ToolErrorBoundary>
       </main>
-    </div>
+    </>
   );
 }
