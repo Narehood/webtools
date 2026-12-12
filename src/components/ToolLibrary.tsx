@@ -86,7 +86,10 @@ export function ToolFinder({ onDismiss }: { onDismiss: () => void }) {
         <ToolSearch query={query} onChange={setQuery} first={items[0]} onOpen={close} />
         <button className="icon-btn" type="button" onClick={close} aria-label="Close search"><Icon name="close" /></button>
       </div>
-      {items.length ? <ToolList items={items} onOpen={close} /> : <p className="empty">No matching tools.</p>}
+      <p role="status" className={items.length ? "sr-only" : "empty"}>
+        {items.length ? `${items.length} ${items.length === 1 ? "tool" : "tools"} found.` : "No matching tools."}
+      </p>
+      {items.length > 0 && <ToolList items={items} onOpen={close} />}
     </dialog>
   );
 }
