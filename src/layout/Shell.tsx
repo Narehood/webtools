@@ -8,6 +8,7 @@ import { categories, getTool, type ToolCategory } from "../data/tools";
 import { usePrefs } from "../prefs/Prefs";
 
 const views = { library: "Library", favorites: "Favorites", recent: "Recent" };
+const filterHistoryLimit = 100;
 type LibraryFilters = { query: string; category: ToolCategory | "all" };
 
 export type LibraryContext = {
@@ -25,8 +26,8 @@ export function Shell() {
   const { rememberTool, setTheme } = usePrefs();
   const [localOnly, setLocalOnly] = useState(false);
   const [grid, setGrid] = useState(false);
-  // Restore each history entry on Back and Forward without putting searches in URLs or storage.
-  const [filtersByEntry, setFiltersByEntry] = useState<Record<string, LibraryFilters>>({});
+  // Restore recent searches on Back and Forward without putting them in URLs or storage.
+  const [filterHistory, setFilterHistory] = useState<{ key: string; filters: LibraryFilters }[]>([]);
   const searchRef = useRef<HTMLInputElement>(null);
   const [finding, setFinding] = useState(false);
   const location = useLocation();
@@ -36,6 +37,13 @@ export function Shell() {
   const view = library && (tab === "favorites" || tab === "recent") ? tab : "library";
   const current = getTool(location.pathname.slice(1).replace(/\/$/, ""));
   const category = categories.find(item => item.id === current?.category);
+
+  function setFilters(filters: LibraryFilters) {
+    setFilterHistory(previous => [
+      { key: location.key, filters },
+      ...previous.filter(entry => entry.key !== location.key),
+    ].slice(0, filterHistoryLimit));
+  }
 
   useEffect(() => {
     if (current) rememberTool(current.slug);
@@ -122,8 +130,8 @@ export function Shell() {
           <Suspense fallback={<p className="lede" role="status">Loading tool…</p>}>
             <Outlet context={{
               view, localOnly, setLocalOnly, grid, setGrid, searchRef,
-              filters: filtersByEntry[location.key] ?? { query: "", category: "all" },
-              setFilters: filters => setFiltersByEntry(prev => ({ ...prev, [location.key]: filters })),
+              filters: filterHistory.find(entry => entry.key === location.key)?.filters ?? { query: "", category: "all" },
+              setFilters,
             } satisfies LibraryContext} />
           </Suspense>
         </ToolErrorBoundary>

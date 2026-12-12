@@ -361,7 +361,7 @@ Decode PEM certificates, CSRs, and OpenSSH public keys (subject, SAN, expiry, fi
 
 ## Settings
 
-The Folio library opens in dark mode by default. Use the sun or moon in the header to change themes, or choose **System** and an accent color in **Settings**. Appearance and favorites stay in this browser.
+The Folio library opens in dark mode by default. The sun or moon in the header saves a Light or Dark preference, even when **System** is active. Choose **System** in **Settings** to follow your device again. You can also pick an accent color there. Appearance and favorites stay in this browser.
 
 Press `/` to search the library from any page and Enter to open the first match. Search includes the full catalog even from **Favorites** and **Recent**. Filter by category or **On device only**, and switch between list and grid views. Star a tool to add it to **Favorites**. **Recent** is off by default. Enable it there or in **Settings** to keep the last six tools you opened.
 
