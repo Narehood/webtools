@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { ToolList, ToolSearch } from "../components/ToolLibrary";
-import { categories, getTool, type ToolCategory } from "../data/tools";
+import { categories, getTool } from "../data/tools";
 import type { LibraryContext } from "../layout/Shell";
 import { catalogTools } from "../lib/catalog";
 import { usePrefs } from "../prefs/Prefs";
@@ -12,9 +11,9 @@ const titles = { library: "Tool library", favorites: "Favorites", recent: "Recen
 const headings = { library: "All tools", favorites: "Starred tools", recent: "Recently used" };
 
 export function Home() {
-  const { view, localOnly, setLocalOnly, grid, setGrid, searchRef, query, setQuery } = useOutletContext<LibraryContext>();
+  const { view, localOnly, setLocalOnly, grid, setGrid, searchRef, filters, setFilters } = useOutletContext<LibraryContext>();
   const { favorites, recent, recentEnabled, setRecentEnabled } = usePrefs();
-  const [category, setCategory] = useState<ToolCategory | "all">("all");
+  const { query, category } = filters;
   const searching = query.trim().length > 0;
   const slugs = searching ? undefined : { library: undefined, favorites, recent: recentEnabled ? recent : [] }[view];
   const matches = catalogTools({ query, localOnly, slugs });
@@ -23,8 +22,7 @@ export function Home() {
   const filtered = searching || localOnly || category !== "all";
 
   function clearFilters() {
-    setCategory("all");
-    setQuery("");
+    setFilters({ query: "", category: "all" });
     setLocalOnly(false);
   }
 
@@ -32,7 +30,7 @@ export function Home() {
     <div className="library">
       <div className="library-intro">
         <h1>{titles[view]}<span>.</span></h1>
-        <ToolSearch query={query} onChange={setQuery} first={items[0]} inputRef={searchRef} />
+        <ToolSearch query={query} onChange={query => setFilters({ query, category })} first={items[0]} inputRef={searchRef} />
       </div>
       {view === "library" && !filtered && (
         <nav className="covers" aria-label="Quick access">
@@ -52,7 +50,11 @@ export function Home() {
         <div className="library-controls">
           <label className="category-filter">
             <Icon name="filter" /> {category === "all" ? "Category" : categoryLabel} <Icon name="chevron-down" />
-            <select aria-label="Filter by category" value={category} onChange={event => setCategory(event.target.value as typeof category)}>
+            <select
+              aria-label="Filter by category"
+              value={category}
+              onChange={event => setFilters({ query, category: event.target.value as typeof category })}
+            >
               {categories.map(item => (
                 <option key={item.id} value={item.id}>
                   {item.label} ({item.id === "all" ? matches.length : matches.filter(tool => tool.category === item.id).length})

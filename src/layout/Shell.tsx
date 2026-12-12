@@ -4,10 +4,11 @@ import { FavoriteButton } from "../components/FavoriteButton";
 import { Icon } from "../components/Icon";
 import { ToolErrorBoundary } from "../components/ToolErrorBoundary";
 import { ToolFinder } from "../components/ToolLibrary";
-import { categories, getTool } from "../data/tools";
+import { categories, getTool, type ToolCategory } from "../data/tools";
 import { usePrefs } from "../prefs/Prefs";
 
 const views = { library: "Library", favorites: "Favorites", recent: "Recent" };
+type LibraryFilters = { query: string; category: ToolCategory | "all" };
 
 export type LibraryContext = {
   view: keyof typeof views;
@@ -15,8 +16,8 @@ export type LibraryContext = {
   setLocalOnly: (value: boolean) => void;
   grid: boolean;
   setGrid: (value: boolean) => void;
-  query: string;
-  setQuery: (query: string) => void;
+  filters: LibraryFilters;
+  setFilters: (filters: LibraryFilters) => void;
   searchRef: RefObject<HTMLInputElement | null>;
 };
 
@@ -24,8 +25,8 @@ export function Shell() {
   const { rememberTool, setTheme } = usePrefs();
   const [localOnly, setLocalOnly] = useState(false);
   const [grid, setGrid] = useState(false);
-  // Keep the last search for browser Back without storing it in the URL or local storage.
-  const [search, setSearch] = useState({ key: "", query: "" });
+  // Restore each history entry on Back and Forward without putting searches in URLs or storage.
+  const [filtersByEntry, setFiltersByEntry] = useState<Record<string, LibraryFilters>>({});
   const searchRef = useRef<HTMLInputElement>(null);
   const [finding, setFinding] = useState(false);
   const location = useLocation();
@@ -119,10 +120,10 @@ export function Shell() {
         )}
         <ToolErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<p className="lede" role="status">Loading tool…</p>}>
-            <Outlet key={library ? location.key : undefined} context={{
+            <Outlet context={{
               view, localOnly, setLocalOnly, grid, setGrid, searchRef,
-              query: search.key === location.key ? search.query : "",
-              setQuery: query => setSearch({ key: location.key, query }),
+              filters: filtersByEntry[location.key] ?? { query: "", category: "all" },
+              setFilters: filters => setFiltersByEntry(prev => ({ ...prev, [location.key]: filters })),
             } satisfies LibraryContext} />
           </Suspense>
         </ToolErrorBoundary>

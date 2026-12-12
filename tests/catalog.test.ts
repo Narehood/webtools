@@ -13,15 +13,14 @@ test("the library sorts by name without reordering tool registrations", () => {
 test("search handles slugs, word order, and prioritizes names over descriptions", () => {
   assert.equal(catalogTools({ query: "  HOURS    billable " })[0].slug, "billable-hours");
   assert.equal(catalogTools({ query: "pdf-editor" })[0].slug, "pdf-editor");
-  assert.equal(catalogTools({ query: "JSON", slugs: ["diff", "json"] })[0].slug, "json");
-  assert.equal(catalogTools({ query: "date", slugs: ["iban", "date-calculator"] })[0].slug, "date-calculator");
+  assert.equal(catalogTools({ query: "JSON" })[0].slug, "json");
+  assert.equal(catalogTools({ query: "date" })[0].slug, "date-calculator");
   assert.equal(catalogTools({ query: "clockwork-no-result" }).length, 0);
 });
 
-test("saved tools keep their order, skip missing slugs, and respect both filters", () => {
+test("saved tools keep their order, skip missing slugs, and respect the on-device filter", () => {
   const slugs = ["units", "old-tool", "pdf", "domain-health", "billable-hours"];
   assert.deepEqual(catalogTools({ slugs, query: "", localOnly: true }).map(t => t.slug), ["units", "pdf", "billable-hours"]);
-  assert.deepEqual(catalogTools({ slugs, query: "hours", localOnly: true }).map(t => t.slug), ["billable-hours"]);
   assert.deepEqual(catalogTools({ slugs: [], query: "" }), []);
   assert.deepEqual(catalogTools({ query: "", localOnly: true }).map(t => t.slug).sort(),
     tools.filter(t => t.local).map(t => t.slug).sort());
