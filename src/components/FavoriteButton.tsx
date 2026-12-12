@@ -10,11 +10,7 @@ export function FavoriteButton({ slug }: { slug: string }) {
       className={`fav-btn${on ? " on" : ""}`}
       aria-pressed={on}
       aria-label={on ? `Remove ${getTool(slug)?.name} from favorites` : `Add ${getTool(slug)?.name} to favorites`}
-      onClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        toggleFavorite(slug);
-      }}
+      onClick={() => toggleFavorite(slug)}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path

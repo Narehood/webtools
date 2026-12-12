@@ -33,7 +33,7 @@ export function ToolSearch({ query, onChange, first, inputRef, onOpen }: {
           }
         }}
         autoComplete="off"
-        placeholder={`Search ${tools.length} tools`}
+        placeholder={`Search all ${tools.length} tools`}
         aria-label="Search tools"
         aria-keyshortcuts="/"
       />
@@ -79,6 +79,7 @@ export function ToolFinder({ onDismiss }: { onDismiss: () => void }) {
       className="tool-finder"
       aria-label="Find a tool"
       onClose={onDismiss}
+      onKeyDown={event => event.stopPropagation()}
       onClick={event => { if (event.target === event.currentTarget) close(); }}
     >
       <div className="finder-head">

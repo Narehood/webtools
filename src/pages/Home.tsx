@@ -12,15 +12,15 @@ const titles = { library: "Tool library", favorites: "Favorites", recent: "Recen
 const headings = { library: "All tools", favorites: "Starred tools", recent: "Recently used" };
 
 export function Home() {
-  const { view, localOnly, setLocalOnly, grid, setGrid, searchRef } = useOutletContext<LibraryContext>();
+  const { view, localOnly, setLocalOnly, grid, setGrid, searchRef, query, setQuery } = useOutletContext<LibraryContext>();
   const { favorites, recent, recentEnabled, setRecentEnabled } = usePrefs();
-  const [query, setQuery] = useState("");
   const [category, setCategory] = useState<ToolCategory | "all">("all");
-  const slugs = { library: undefined, favorites, recent: recentEnabled ? recent : [] }[view];
+  const searching = query.trim().length > 0;
+  const slugs = searching ? undefined : { library: undefined, favorites, recent: recentEnabled ? recent : [] }[view];
   const matches = catalogTools({ query, localOnly, slugs });
   const items = category === "all" ? matches : matches.filter(tool => tool.category === category);
   const categoryLabel = categories.find(item => item.id === category)?.label;
-  const filtered = query.trim() || localOnly || category !== "all";
+  const filtered = searching || localOnly || category !== "all";
 
   function clearFilters() {
     setCategory("all");
@@ -46,7 +46,7 @@ export function Home() {
       )}
       <div className="library-bar">
         <h2 aria-live="polite">
-          {query.trim() ? "Results" : category === "all" ? headings[view] : categoryLabel}
+          {searching ? "Library results" : category === "all" ? headings[view] : categoryLabel}
           <span>{items.length}</span>
         </h2>
         <div className="library-controls">
@@ -70,7 +70,7 @@ export function Home() {
         <ToolList items={items} grid={grid} />
       ) : (
         <div className="library-empty">
-          {view === "recent" && !recentEnabled ? (
+          {!searching && view === "recent" && !recentEnabled ? (
             <>
               <p>Recent tools are off. You can keep the last six tools you open in this browser.</p>
               <button className="btn" type="button" onClick={() => setRecentEnabled(true)}>Enable recent tools</button>

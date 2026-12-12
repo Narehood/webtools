@@ -15,6 +15,8 @@ export type LibraryContext = {
   setLocalOnly: (value: boolean) => void;
   grid: boolean;
   setGrid: (value: boolean) => void;
+  query: string;
+  setQuery: (query: string) => void;
   searchRef: RefObject<HTMLInputElement | null>;
 };
 
@@ -22,6 +24,8 @@ export function Shell() {
   const { rememberTool, setTheme } = usePrefs();
   const [localOnly, setLocalOnly] = useState(false);
   const [grid, setGrid] = useState(false);
+  // Keep the last search for browser Back without storing it in the URL or local storage.
+  const [search, setSearch] = useState({ key: "", query: "" });
   const searchRef = useRef<HTMLInputElement>(null);
   const [finding, setFinding] = useState(false);
   const location = useLocation();
@@ -115,7 +119,11 @@ export function Shell() {
         )}
         <ToolErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<p className="lede" role="status">Loading tool…</p>}>
-            <Outlet key={library ? location.key : undefined} context={{ view, localOnly, setLocalOnly, grid, setGrid, searchRef } satisfies LibraryContext} />
+            <Outlet key={library ? location.key : undefined} context={{
+              view, localOnly, setLocalOnly, grid, setGrid, searchRef,
+              query: search.key === location.key ? search.query : "",
+              setQuery: query => setSearch({ key: location.key, query }),
+            } satisfies LibraryContext} />
           </Suspense>
         </ToolErrorBoundary>
       </main>

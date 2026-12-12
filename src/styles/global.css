@@ -224,9 +224,9 @@ fieldset.stack { border: 0; padding: 0; margin: 0; min-width: 0; }
 .repair-card strong { font-size: .75rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
 .repair-card span, .repair-card small { font-size: .7rem; color: var(--muted); overflow-wrap: anywhere; }
 .repair-card small { color: var(--coral); }
-.repair-review { scroll-margin-top: 76px; min-width: 0; outline: none; }
+.repair-review { min-width: 0; outline: none; }
 .repair-review.is-focus { position: fixed; inset: 12px; z-index: 200; overflow: auto; padding: 22px; background: var(--bg-raise); box-shadow: 0 0 0 20px var(--bg); }
-.repair-review-header { position: sticky; top: 55px; z-index: 3; background: var(--bg-raise); padding: 8px 0 12px; border-bottom: 1px solid var(--line); }
+.repair-review-header { position: sticky; top: var(--masthead-height); z-index: 3; background: var(--bg-raise); padding: 8px 0 12px; border-bottom: 1px solid var(--line); }
 .repair-review.is-focus .repair-review-header { top: -22px; margin: -8px 0 0; padding-top: 16px; }
 .repair-review-header .repair-filename { color: var(--ink); }
 .repair-review-position { font-variant-numeric: tabular-nums; font-size: .85rem; white-space: nowrap; }
