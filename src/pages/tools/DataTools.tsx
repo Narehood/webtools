@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { convertData } from "../../lib/dataConversion";
 import { explainCron, nextCronRuns } from "../../lib/cron";
 import { CopyButton } from "../../components/CopyButton";
+import { OutputText } from "../../components/OutputText";
 import { useRegex } from "../../hooks/useRegex";
 
 export function DataTool() {
@@ -50,10 +51,7 @@ export function DataTool() {
           {error && <p className="lede">{error}</p>}
         </section>
         <section className="panel">
-          <label className="field">
-            <span>Output</span>
-            <textarea readOnly value={output} />
-          </label>
+          <OutputText value={output} />
           <div className="row" style={{ marginTop: 12 }}>
             <CopyButton text={output} />
           </div>

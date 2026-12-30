@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { OutputText } from "../../components/OutputText";
 import { formatJson } from "../../lib/safeJson";
 
 export function QrTool() {
@@ -114,10 +115,7 @@ export function JsonTool() {
           {error && <p className="lede">{error}</p>}
         </section>
         <section className="panel">
-          <label className="field">
-            <span>Output</span>
-            <textarea readOnly value={output} />
-          </label>
+          <OutputText value={output} />
         </section>
       </div>
     </>
