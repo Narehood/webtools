@@ -337,6 +337,8 @@ export function PdfTool() {
 export function ImagePaletteTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const paletteFrameRef = useRef<ImageData | null>(null);
+  const sourceRef = useRef<{ file: File; image: HTMLImageElement } | null>(null);
+  const loadRef = useRef<AbortController | null>(null);
   const operationRef = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -356,6 +358,10 @@ export function ImagePaletteTool() {
     const canvas = canvasRef.current;
     return () => {
       operationRef.current += 1;
+      loadRef.current?.abort();
+      loadRef.current = null;
+      sourceRef.current?.image.removeAttribute("src");
+      sourceRef.current = null;
       paletteFrameRef.current = null;
       if (canvas) { canvas.width = 1; canvas.height = 1; }
     };
@@ -363,6 +369,11 @@ export function ImagePaletteTool() {
 
   async function takeFile(next: File) {
     const operation = ++operationRef.current;
+    loadRef.current?.abort();
+    const controller = new AbortController();
+    loadRef.current = controller;
+    sourceRef.current?.image.removeAttribute("src");
+    sourceRef.current = null;
     let image: HTMLImageElement | undefined;
     setBusy(true);
     setError("");
@@ -376,7 +387,7 @@ export function ImagePaletteTool() {
     }
     try {
       assertImageFile(next);
-      image = await loadImage(next);
+      image = await loadImage(next, controller.signal);
       if (operation !== operationRef.current) return;
       const canvas = canvasRef.current;
       if (!canvas) throw new Error("Canvas is not available");
@@ -390,6 +401,9 @@ export function ImagePaletteTool() {
       const pixel = readOriginalImagePixel(image, center.x, center.y).data;
       setPicked(rgbToHex({ r: pixel[0] ?? 0, g: pixel[1] ?? 0, b: pixel[2] ?? 0 }));
       setPickedAlpha(pixel[3] ?? 255);
+      // Keep the original for exact picks, independent of the scaled preview.
+      sourceRef.current = { file: next, image };
+      image = undefined;
     } catch (caught) {
       if (operation !== operationRef.current) return;
       paletteFrameRef.current = null;
@@ -400,7 +414,10 @@ export function ImagePaletteTool() {
       setError(messageOf(caught, "Could not inspect that image"));
     } finally {
       image?.removeAttribute("src");
-      if (operation === operationRef.current) setBusy(false);
+      if (operation === operationRef.current) {
+        loadRef.current = null;
+        setBusy(false);
+      }
     }
   }
 
@@ -411,24 +428,17 @@ export function ImagePaletteTool() {
     catch (caught) { setError(messageOf(caught, "Could not extract a palette")); }
   }, [colorCount, refreshPalette]);
 
-  async function pickPixel(x: number, y: number) {
-    if (!file || busy) return;
-    const operation = ++operationRef.current;
-    let image: HTMLImageElement | undefined;
-    setBusy(true);
+  function pickPixel(x: number, y: number) {
+    const source = sourceRef.current;
+    if (!file || busy || source?.file !== file) return;
     setError("");
     try {
-      image = await loadImage(file);
-      if (operation !== operationRef.current) return;
-      const pixel = readOriginalImagePixel(image, x, y);
+      const pixel = readOriginalImagePixel(source.image, x, y);
       setCoordinate({ x: pixel.x, y: pixel.y });
       setPicked(rgbToHex({ r: pixel.data[0] ?? 0, g: pixel.data[1] ?? 0, b: pixel.data[2] ?? 0 }));
       setPickedAlpha(pixel.data[3] ?? 255);
     } catch (caught) {
-      if (operation === operationRef.current) setError(messageOf(caught, "Could not read that pixel"));
-    } finally {
-      image?.removeAttribute("src");
-      if (operation === operationRef.current) setBusy(false);
+      setError(messageOf(caught, "Could not read that pixel"));
     }
   }
 

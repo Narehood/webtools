@@ -1,15 +1,29 @@
-export function loadImage(file: File): Promise<HTMLImageElement> {
+export function loadImage(file: File, signal?: AbortSignal): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const url = URL.createObjectURL(file);
     const image = new Image();
-    image.onload = () => {
+    const cleanup = () => {
       URL.revokeObjectURL(url);
+      image.onload = null;
+      image.onerror = null;
+      signal?.removeEventListener("abort", abort);
+    };
+    const abort = () => {
+      cleanup();
+      image.removeAttribute("src");
+      reject(signal?.reason);
+    };
+    image.onload = () => {
+      cleanup();
       resolve(image);
     };
     image.onerror = () => {
-      URL.revokeObjectURL(url);
+      cleanup();
+      image.removeAttribute("src");
       reject(new Error("Could not read that image"));
     };
+    signal?.addEventListener("abort", abort, { once: true });
     image.src = url;
   });
 }
