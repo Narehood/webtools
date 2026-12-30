@@ -1,19 +1,5 @@
 import { memo, useId, type ClipboardEvent, type KeyboardEvent } from "react";
-
-function outputBlocks(value: string) {
-  const blocks = [];
-  let start = 0;
-  let lines = 0;
-  for (let end = value.indexOf("\n"); end !== -1; end = value.indexOf("\n", end + 1)) {
-    if (++lines === 200) {
-      blocks.push({ text: value.slice(start, end + 1), lines });
-      start = end + 1;
-      lines = 0;
-    }
-  }
-  if (start < value.length) blocks.push({ text: value.slice(start), lines: lines + 1 });
-  return blocks;
-}
+import { outputBlocks } from "../lib/outputText";
 
 function selectAll(event: KeyboardEvent<HTMLDivElement>) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
@@ -32,9 +18,11 @@ function copySelection(event: ClipboardEvent<HTMLDivElement>) {
   event.preventDefault();
 }
 
-export const OutputText = memo(function OutputText({ value, className }: { value: string; className?: string }) {
+export const OutputText = memo(function OutputText({ value, wrap = true }: { value: string; wrap?: boolean }) {
   const labelId = useId();
-  if (value.length <= 20_000) {
+  const className = wrap ? undefined : "utility-output";
+  const blocks = outputBlocks(value);
+  if (!blocks) {
     return (
       <label className="field">
         <span>Output</span>
@@ -42,7 +30,6 @@ export const OutputText = memo(function OutputText({ value, className }: { value
       </label>
     );
   }
-  // Let the browser skip layout for blocks outside the visible portion of a large result.
   return (
     <div className="field">
       <span id={labelId}>Output</span>
@@ -56,8 +43,10 @@ export const OutputText = memo(function OutputText({ value, className }: { value
         onKeyDown={selectAll}
         onCopy={copySelection}
       >
-        {outputBlocks(value).map(({ text, lines }, index) => (
-          <div key={index} style={{ containIntrinsicBlockSize: `auto ${lines * 1.55}em` }}>{text}</div>
+        {blocks.map(({ text, lines }, index) => (
+          <div key={index} style={wrap ? undefined : { containIntrinsicBlockSize: `auto ${lines}lh` }}>
+            {text}
+          </div>
         ))}
       </div>
     </div>

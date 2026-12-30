@@ -58,7 +58,7 @@ export function Shell() {
     function onKey(event: KeyboardEvent) {
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
       const target = event.target;
-      if (target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable)) return;
+      if (target instanceof HTMLElement && (target.closest("input, textarea, select, [role=textbox]") || target.isContentEditable)) return;
       event.preventDefault();
       if (searchRef.current) {
         searchRef.current.focus();

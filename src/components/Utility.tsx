@@ -161,7 +161,7 @@ export function Utility({
           )}
         </section>
         <section className="panel stack">
-          <OutputText className="utility-output" value={output} />
+          <OutputText value={output} wrap={false} />
           <div className="row">
             <CopyButton text={output} />
             {config.filename && (

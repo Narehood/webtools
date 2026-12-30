@@ -758,9 +758,10 @@ button.crop-handle.w { left: 4px; top: 50%; transform: translateY(-50%); cursor:
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.read-only-output > div { content-visibility: auto; }
 .field .utility-output { min-height: 340px; tab-size: 2; white-space: pre; overflow: auto; }
-.read-only-output.utility-output > div { min-width: max-content; }
+/* Only unwrapped output has a predictable height per line. Wrapped results
+   need their full layout so the end remains reachable on the first scroll. */
+.read-only-output.utility-output > div { min-width: max-content; content-visibility: auto; }
 .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
 .emoji-choice { font-size: 1.7rem; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--input); cursor: pointer; }
 .emoji-choice:hover, .emoji-choice:focus-visible { border-color: var(--accent); }
