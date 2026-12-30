@@ -222,7 +222,11 @@ export async function prepareEditorSource(source: EditorSource, values: Record<s
  * can share those containers, so detach them before applying local markups. */
 function isolatePageDrawing(page: PDFPage) {
   const contents = page.node.Contents();
-  if (contents instanceof PDFArray) page.node.set(PDFName.Contents, contents.clone());
+  // Keep a single stream indirect but give each edited page its own array.
+  const original = page.node.get(PDFName.Contents);
+  page.node.set(PDFName.Contents, contents instanceof PDFArray
+    ? contents.clone()
+    : page.doc.context.obj(original ? [original] : []));
   const resources = page.node.Resources()?.clone();
   if (resources) {
     for (const key of [PDFName.Font, PDFName.XObject, PDFName.ExtGState]) {
@@ -245,10 +249,15 @@ export async function exportEditorPdf(sources: readonly EditorSource[], snapshot
     return prepareEditorSource(source, snapshot.forms[id]);
   });
   for (const [position, item] of snapshot.pages.entries()) {
-    const page = item.sourceId === null
-      ? output.addPage([item.width, item.height])
-      : output.addPage(copies.get(position)!);
-    if (item.sourceId !== null && item.markups.length) isolatePageDrawing(page);
+    let page: PDFPage;
+    if (item.sourceId === null) {
+      page = output.addPage([item.width, item.height]);
+    } else {
+      const copied = copies.get(position);
+      if (!copied) throw new Error("Could not copy a PDF page");
+      page = output.addPage(copied);
+      if (item.markups.length) isolatePageDrawing(page);
+    }
     page.setRotation(degrees(normalizeQuarterTurn(item.rotation)));
     const toPdf = (p: Point) => ({ x: item.cropX + p.x, y: item.cropY + item.height - p.y });
     for (const m of item.markups) {

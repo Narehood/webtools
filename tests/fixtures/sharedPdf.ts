@@ -10,7 +10,8 @@ export async function sharedPdf(label: string, annotated = false) {
     page.setCropBox(10, 20, 340, 440);
     page.setRotation(degrees(index * 90));
     const content = document.context.flateStream(`BT /F0 18 Tf 30 380 Td (${label}${index}) Tj ET\n`);
-    page.node.set(PDFName.Contents, document.context.obj([document.context.register(content)]));
+    const ref = document.context.register(content);
+    page.node.set(PDFName.Contents, index === 0 ? document.context.obj([ref]) : ref);
     page.node.set(PDFName.Resources, resources);
     if (annotated && !index) {
       const note = document.context.obj({ Type: "Annot", Subtype: "Text", Rect: [30, 300, 50, 320], Contents: PDFString.of("Note"), P: page.ref });
