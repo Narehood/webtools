@@ -123,7 +123,7 @@ export function convertList(raw: string, options: Record<string, string>) {
   if (options.case === "upper") list = list.map((item) => item.toUpperCase());
   if (options.unique === "true") list = [...new Set(list)];
   if (options.sort === "true")
-    list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    list.sort(new Intl.Collator(undefined, { numeric: true }).compare);
   if (options.reverse === "true") list.reverse();
   const join =
     options.join === "newline"
