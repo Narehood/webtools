@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { drawPickerPreview, readOriginalImagePixel } from "../src/lib/imagePicker.ts";
+import { loadImage } from "../src/lib/image.ts";
 
 test("image picker bounds its preview and palette buffer for large and narrow originals", () => {
   for (const [width, height] of [[8000, 5000], [5000, 8000], [40000, 1], [1, 40000], [999, 999], [3, 2]]) {
@@ -61,4 +62,52 @@ test("exact pixel sampling crops the original coordinates into one pixel and ret
   assert.equal(readOriginalImagePixel(image, -10, 9000).x, 0);
   assert.equal(readOriginalImagePixel(image, -10, 9000).y, 4999);
   assert.throws(() => readOriginalImagePixel(image, NaN, 0), /valid pixel/);
+});
+
+test("image loading revokes URLs and detaches handlers on success, failure and cancellation", async (t) => {
+  const originalImage = Object.getOwnPropertyDescriptor(globalThis, "Image");
+  const originalCreate = URL.createObjectURL;
+  const originalRevoke = URL.revokeObjectURL;
+  const revoked: string[] = [];
+  const images: FakeImage[] = [];
+  class FakeImage {
+    src = "";
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor() { images.push(this); }
+    removeAttribute(name: string) { assert.equal(name, "src"); this.src = ""; }
+  }
+  Object.defineProperty(globalThis, "Image", { configurable: true, value: FakeImage });
+  URL.createObjectURL = () => `blob:test-${images.length}`;
+  URL.revokeObjectURL = (url) => { revoked.push(url); };
+  t.after(() => {
+    if (originalImage) Object.defineProperty(globalThis, "Image", originalImage);
+    else Reflect.deleteProperty(globalThis, "Image");
+    URL.createObjectURL = originalCreate;
+    URL.revokeObjectURL = originalRevoke;
+  });
+  const file = new File(["test"], "test.png", { type: "image/png" });
+  const successController = new AbortController();
+  const success = loadImage(file, successController.signal);
+  images[0].onload!();
+  assert.equal(await success, images[0]);
+  successController.abort();
+  assert.equal(images[0].src, "blob:test-0");
+  const failure = loadImage(file);
+  images[1].onerror!();
+  await assert.rejects(failure, /Could not read/);
+  assert.equal(images[1].src, "");
+  const controller = new AbortController();
+  const cancelled = loadImage(file, controller.signal);
+  controller.abort();
+  await assert.rejects(cancelled, { name: "AbortError" });
+  assert.equal(images[2].src, "");
+  const alreadyCancelled = loadImage(file, controller.signal);
+  await assert.rejects(alreadyCancelled, { name: "AbortError" });
+  assert.equal(images.length, 3);
+  assert.deepEqual(revoked, ["blob:test-0", "blob:test-1", "blob:test-2"]);
+  for (const image of images) {
+    assert.equal(image.onload, null);
+    assert.equal(image.onerror, null);
+  }
 });
