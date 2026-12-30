@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { CopyButton } from "./CopyButton";
+import { OutputText } from "./OutputText";
 import { getTool } from "../data/tools";
 
 export function ToolFrame({
@@ -160,15 +161,7 @@ export function Utility({
           )}
         </section>
         <section className="panel stack">
-          <label className="field">
-            <span>Output</span>
-            <textarea
-              className="utility-output"
-              readOnly
-              value={output}
-              spellCheck={false}
-            />
-          </label>
+          <OutputText className="utility-output" value={output} />
           <div className="row">
             <CopyButton text={output} />
             {config.filename && (
