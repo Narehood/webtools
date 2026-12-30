@@ -9,7 +9,10 @@ const encoders = {
   br: (input) => promisify(brotliCompress)(input, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } }),
   gzip: (input) => promisify(gzip)(input, { level: 9 }),
 };
-const tag = (bytes) => '"' + createHash('sha256').update(bytes).digest('base64url') + '"';
+const representation = (bytes) => ({
+  size: bytes.length,
+  etag: '"' + createHash('sha256').update(bytes).digest('base64url') + '"',
+});
 
 // Keep sidecars and metadata private, and publish the manifest only after every
 // compression succeeds. A failed build must never deploy incomplete encodings.
@@ -28,7 +31,7 @@ export async function precompress(root, encode = encoders) {
       if (!entry.isFile()) continue;
       const name = path.relative(root, filename).split(path.sep).join('/');
       const input = await readFile(filename);
-      const metadata = { immutable: hashed.has(name), identity: { etag: tag(input) } };
+      const metadata = { immutable: hashed.has(name), identity: representation(input) };
       if (input.length >= 1024 && /\.(html|[cm]?js|css|json|svg|txt|xml|wasm|ttf|pfb|icc)$/i.test(name)) {
         for (const [encoding, compress] of Object.entries(encode)) {
           const output = await compress(input);
@@ -36,7 +39,7 @@ export async function precompress(root, encode = encoders) {
           const sidecar = path.join(privateDir, name + '.' + encoding);
           await mkdir(path.dirname(sidecar), { recursive: true });
           await writeFile(sidecar, output);
-          metadata[encoding] = { etag: tag(output) };
+          metadata[encoding] = representation(output);
         }
       }
       files['/' + name] = metadata;

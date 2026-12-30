@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createServer, request, type IncomingHttpHeaders } from 'node:http';
 import { once } from 'node:events';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
@@ -17,7 +17,7 @@ before(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'webtools-delivery-'));
   for (const folder of ['.vite', 'assets', 'data', 'pdfjs/wasm']) await mkdir(path.join(root, folder), { recursive: true });
   await writeFile(path.join(root, '.vite/manifest.json'), JSON.stringify({ main: { file: 'assets/main-Abcd1234.js' } }));
-  for (const name of ['assets/main-Abcd1234.js', 'assets/unlisted-Abcd1234.js', 'data/vendors.json', 'pdfjs/wasm/module.wasm', 'index.html']) {
+  for (const name of ['assets/main-Abcd1234.js', 'assets/unlisted-Abcd1234.js', 'data/vendors.json', 'data/changed.json', 'pdfjs/wasm/module.wasm', 'index.html']) {
     await writeFile(path.join(root, name), source);
   }
   await writeFile(path.join(root, 'pdfjs/wasm/LICENSE'), 'license');
@@ -112,16 +112,53 @@ test('missing files never become HTML assets and private build files stay privat
   assert.equal((await get(undefined, {}, 'POST')).status, 405);
 });
 
-test('a missing sidecar falls back only to an acceptable representation; read failures are contained', async () => {
+test('a changed original invalidates the old ETags and all of its compressed representations', async () => {
+  const url = '/data/changed.json';
+  const filename = path.join(root, url);
+  const original = await get(url);
+  const compressed = await get(url, { 'accept-encoding': 'br' });
+  assert.equal(compressed.headers['content-encoding'], 'br');
+  for (const updated of ['{"new":true}', source.replace('fixture', 'changed')]) {
+    await writeFile(filename, updated);
+    await utimes(filename, 1000, 1000);
+    const fresh = await get(url, { 'if-none-match': original.headers.etag });
+    assert.equal(fresh.status, 200);
+    assert.equal(fresh.body.toString(), updated);
+    assert.notEqual(fresh.headers.etag, original.headers.etag);
+    assert.equal(fresh.headers['cache-control'], 'no-cache');
+    const fallback = await get(url, { 'accept-encoding': 'br, gzip', 'if-none-match': compressed.headers.etag });
+    assert.equal(fallback.status, 200);
+    assert.equal(fallback.headers['content-encoding'], undefined);
+    assert.equal(fallback.body.toString(), updated);
+    assert.equal((await get(url, { 'accept-encoding': 'br, identity;q=0' })).status, 406);
+  }
+});
+
+test('unavailable or changed sidecars fall back only to an acceptable representation', async () => {
   const sidecar = path.join(root, '.delivery/assets/main-Abcd1234.js.br');
   const saved = await readFile(sidecar);
   try {
+    const previous = await get(undefined, { 'accept-encoding': 'br' });
+    async function checkFallback() {
+      const fallback = await get(undefined, { 'accept-encoding': 'br, gzip', 'if-none-match': previous.headers.etag });
+      assert.equal(fallback.status, 200);
+      assert.equal(fallback.headers['content-encoding'], 'gzip');
+      assert.equal(gunzipSync(fallback.body).toString(), source);
+      const plain = await get(undefined, { 'accept-encoding': 'br' });
+      assert.equal(plain.status, 200);
+      assert.equal(plain.headers['content-encoding'], undefined);
+      assert.equal(plain.body.toString(), source);
+      assert.equal((await get(undefined, { 'accept-encoding': 'br, identity;q=0' })).status, 406);
+    }
+    await writeFile(sidecar, saved.subarray(1));
+    await checkFallback();
+    await writeFile(sidecar, Buffer.alloc(saved.length));
+    await utimes(sidecar, 1000, 1000);
+    await checkFallback();
     await rm(sidecar);
-    const fallback = await get(undefined, { 'accept-encoding': 'br, gzip' });
-    assert.equal(fallback.headers['content-encoding'], 'gzip'); assert.equal(fallback.status, 200);
-    assert.equal((await get(undefined, { 'accept-encoding': 'br, identity;q=0' })).status, 406);
+    await checkFallback();
     await mkdir(sidecar);
-    assert.equal((await get(undefined, { 'accept-encoding': 'br' })).status, 500);
+    await checkFallback();
   } finally { await rm(sidecar, { recursive: true, force: true }); await writeFile(sidecar, saved); }
   assert.equal((await get()).status, 200);
 });

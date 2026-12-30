@@ -1,10 +1,30 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { readFileSync } from 'node:fs';
-import { open, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFileSync, type Stats } from 'node:fs';
+import { open, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 
 type Encoding = 'br' | 'gzip' | 'identity';
-type Asset = { immutable: boolean } & Partial<Record<Encoding, { etag: string }>>;
+type Representation = {
+  etag: string;
+  size: number;
+  verified?: { fingerprint: string; matches: boolean };
+};
+type Asset = { immutable: boolean } & Partial<Record<Encoding, Representation>>;
+
+// A deployment can replace a file without replacing the manifest. Verify even
+// same-size copies once, then reuse the result while the open file is unchanged.
+async function matchesBuild(file: FileHandle, info: Stats, entry?: Representation) {
+  if (!entry || entry.size !== info.size || !info.isFile()) return false;
+  const fingerprint = [info.dev, info.ino, info.mtimeMs, info.ctimeMs].join(':');
+  if (entry.verified?.fingerprint === fingerprint) return entry.verified.matches;
+  const hash = createHash('sha256');
+  for await (const chunk of file.createReadStream({ start: 0, autoClose: false })) hash.update(chunk);
+  const matches = entry.etag === '"' + hash.digest('base64url') + '"';
+  entry.verified = { fingerprint, matches };
+  return matches;
+}
+
 const mime: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm',
@@ -66,31 +86,44 @@ export function createStaticHandler(root: string) {
     }
     // /data is a tool route. Files below /data/ and /pdfjs/ include extensionless licenses.
     const urlPath = '/' + relative.split(path.sep).join('/');
-    const name = path.extname(urlPath) || /^\/(assets|pdfjs|data)\//.test(urlPath) ? urlPath : '/index.html';
+    const name = (path.extname(urlPath) || /^\/(assets|pdfjs|data)\//.test(urlPath)) ? urlPath : '/index.html';
     const original = path.join(root, name);
-    try { if (!(await stat(original)).isFile()) { fail(404, 'Not found'); return; } }
+    let file: FileHandle | undefined;
+    try { file = await open(original); }
     catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === 'ENOENT' || code === 'ENOTDIR') fail(404, 'Not found');
+      if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') fail(404, 'Not found');
       else fail(500, 'Could not read file');
       return;
     }
 
-    res.setHeader('Vary', 'Accept-Encoding');
-    const metadata = assets[name];
-    for (const encoding of encodings(req.headers['accept-encoding'])) {
-      if (encoding !== 'identity' && !metadata?.[encoding]) continue;
-      const selected = encoding === 'identity' ? original : path.join(root, '.delivery', name + '.' + encoding);
-      let file;
-      try { file = await open(selected); }
-      catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'ENOENT' && encoding !== 'identity') continue;
-        fail(500, 'Could not read file'); return;
-      }
-      try {
-        const info = await file.stat();
-        if (!info.isFile()) { fail(500, 'Could not read file'); return; }
-        const etag = metadata?.[encoding]?.etag ?? `W/"${info.size}-${info.mtimeMs}-${encoding}"`;
+    try {
+      let info = await file.stat();
+      if (!info.isFile()) { fail(404, 'Not found'); return; }
+      res.setHeader('Vary', 'Accept-Encoding');
+      const asset = assets[name];
+      // A changed original invalidates every compressed copy, even intact ones.
+      const metadata = await matchesBuild(file, info, asset?.identity) ? asset : undefined;
+      for (const encoding of encodings(req.headers['accept-encoding'])) {
+        if (encoding !== 'identity') {
+          const entry = metadata?.[encoding];
+          if (!entry) continue;
+          let sidecar: FileHandle | undefined;
+          try {
+            sidecar = await open(path.join(root, '.delivery', name + '.' + encoding));
+            const sidecarInfo = await sidecar.stat();
+            if (!await matchesBuild(sidecar, sidecarInfo, entry)) continue;
+            await file.close();
+            file = sidecar;
+            info = sidecarInfo;
+            sidecar = undefined;
+          } catch (error) {
+            const code = (error as NodeJS.ErrnoException).code;
+            if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') continue;
+            throw error;
+          } finally { await sidecar?.close(); }
+        }
+        const etag = metadata?.[encoding]?.etag ?? `W/"${info.size}-${info.mtimeMs}-${info.ctimeMs}-${encoding}"`;
         res.setHeader('Content-Type', mime[path.extname(name)] ?? 'application/octet-stream');
         res.setHeader('Cache-Control', metadata?.immutable ? 'public, max-age=31536000, immutable' : 'no-cache');
         res.setHeader('ETag', etag);
@@ -102,7 +135,7 @@ export function createStaticHandler(root: string) {
         res.setHeader('Content-Length', info.size);
         if (req.method === 'HEAD') { res.end(); return; }
         if (res.destroyed) return;
-        const stream = file.createReadStream({ autoClose: true });
+        const stream = file.createReadStream({ start: 0, autoClose: true });
         file = undefined; // The stream now owns the open descriptor.
         stream.on('error', () => {
           if (res.headersSent) res.destroy();
@@ -114,8 +147,8 @@ export function createStaticHandler(root: string) {
         res.on('close', () => stream.destroy());
         stream.pipe(res);
         return;
-      } finally { await file?.close(); }
-    }
-    fail(406, 'No acceptable representation');
+      }
+      fail(406, 'No acceptable representation');
+    } finally { await file?.close(); }
   };
 }
