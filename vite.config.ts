@@ -57,6 +57,7 @@ function pdfAssetsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  build: { manifest: true },
   plugins: [react(), apiPlugin(), pdfAssetsPlugin()],
   resolve: {
     alias: {
