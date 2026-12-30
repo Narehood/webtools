@@ -1,3 +1,5 @@
+import { copyPdfPages } from "./pdfPages.ts";
+
 export const MAX_PDF_FILE_BYTES = 30 * 1024 * 1024;
 export const MAX_PDF_TOTAL_BYTES = 75 * 1024 * 1024;
 export const MAX_PDF_PAGES = 200;
@@ -79,21 +81,19 @@ export async function buildPdf(
 
   const { PDFDocument, degrees } = await import("pdf-lib");
   const sourceById = new Map(sources.map((source) => [source.id, source]));
-  const loaded = new Map<string, Awaited<ReturnType<typeof PDFDocument.load>>>();
   const output = await PDFDocument.create();
-
   for (const item of pages) {
     const source = sourceById.get(item.sourceId);
     if (!source) throw new Error("A source PDF is missing");
     if (!Number.isInteger(item.sourcePageIndex) || item.sourcePageIndex < 0 || item.sourcePageIndex >= source.pageCount) {
       throw new Error(`Page ${item.sourcePageIndex + 1} is outside ${source.name}`);
     }
-    let sourceDocument = loaded.get(source.id);
-    if (!sourceDocument) {
-      sourceDocument = await PDFDocument.load(source.bytes, { updateMetadata: false });
-      loaded.set(source.id, sourceDocument);
-    }
-    const [copied] = await output.copyPages(sourceDocument, [item.sourcePageIndex]);
+  }
+  const copies = await copyPdfPages(output, pages, (id) =>
+    PDFDocument.load(sourceById.get(id)!.bytes, { updateMetadata: false }),
+  );
+  for (const [position, item] of pages.entries()) {
+    const copied = copies.get(position);
     if (!copied) throw new Error("Could not copy a PDF page");
     copied.setRotation(degrees(normalizeQuarterTurn(copied.getRotation().angle + item.rotation)));
     output.addPage(copied);

@@ -1,10 +1,11 @@
 import {
   PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFOptionList,
-  PDFRadioGroup, PDFSignature, PDFDict, PDFHexString, PDFName, StandardFonts, LineCapStyle, degrees, rgb,
-  type PDFFont,
+  PDFRadioGroup, PDFSignature, PDFArray, PDFDict, PDFHexString, PDFName, StandardFonts, LineCapStyle, degrees, rgb,
+  type PDFFont, type PDFPage,
 } from "pdf-lib";
 import { MAX_PDF_FILE_BYTES, MAX_PDF_TOTAL_BYTES, MAX_PDF_PAGES, normalizeQuarterTurn } from "./pdfTools.ts";
 import { uuidV4 } from "./text.ts";
+import { copyPdfPages } from "./pdfPages.ts";
 
 export type Point = { x: number; y: number };
 export type MarkupKind = "text" | "ink" | "signature" | "highlight" | "rectangle" | "ellipse" | "line" | "arrow";
@@ -217,28 +218,47 @@ export async function prepareEditorSource(source: EditorSource, values: Record<s
   return document;
 }
 
+/** pdf-lib appends streams and resource names when drawing. Duplicate pages
+ * can share those containers, so detach them before applying local markups. */
+function isolatePageDrawing(page: PDFPage) {
+  const contents = page.node.Contents();
+  // Keep a single stream indirect but give each edited page its own array.
+  const original = page.node.get(PDFName.Contents);
+  page.node.set(PDFName.Contents, contents instanceof PDFArray
+    ? contents.clone()
+    : page.doc.context.obj(original ? [original] : []));
+  const resources = page.node.Resources()?.clone();
+  if (resources) {
+    for (const key of [PDFName.Font, PDFName.XObject, PDFName.ExtGState]) {
+      const dictionary = resources.lookup(key);
+      if (dictionary instanceof PDFDict) resources.set(key, dictionary.clone());
+    }
+    page.node.set(PDFName.Resources, resources);
+  }
+}
+
 export async function exportEditorPdf(sources: readonly EditorSource[], snapshot: EditorSnapshot) {
   if (!snapshot.pages.length) throw new Error("Add at least one page before downloading.");
   if (snapshot.pages.length > MAX_PDF_PAGES) throw new Error(`Keep the document under ${MAX_PDF_PAGES} pages.`);
   if (sources.reduce((n, source) => n + source.bytes.length, 0) > MAX_PDF_TOTAL_BYTES) throw new Error("PDFs may total at most 75 MB.");
   const output = await PDFDocument.create();
   const font = await output.embedFont(StandardFonts.Helvetica);
-  const prepared = new Map<string, PDFDocument>();
-  for (const item of snapshot.pages) {
-    let page;
-    if (item.sourceId) {
-      let document = prepared.get(item.sourceId);
-      if (!document) {
-        const source = sources.find((s) => s.id === item.sourceId);
-        if (!source) throw new Error("A source PDF is missing.");
-        document = await prepareEditorSource(source, snapshot.forms[source.id]);
-        prepared.set(source.id, document);
-      }
-      if (!Number.isInteger(item.sourcePageIndex) || item.sourcePageIndex < 0 || item.sourcePageIndex >= document.getPageCount()) throw new Error("A source page is missing.");
-      [page] = await output.copyPages(document, [item.sourcePageIndex]);
-      output.addPage(page!);
-    } else page = output.addPage([item.width, item.height]);
-    page!.setRotation(degrees(normalizeQuarterTurn(item.rotation)));
+  const copies = await copyPdfPages(output, snapshot.pages, async (id) => {
+    const source = sources.find((s) => s.id === id);
+    if (!source) throw new Error("A source PDF is missing.");
+    return prepareEditorSource(source, snapshot.forms[id]);
+  });
+  for (const [position, item] of snapshot.pages.entries()) {
+    let page: PDFPage;
+    if (item.sourceId === null) {
+      page = output.addPage([item.width, item.height]);
+    } else {
+      const copied = copies.get(position);
+      if (!copied) throw new Error("Could not copy a PDF page");
+      page = output.addPage(copied);
+      if (item.markups.length) isolatePageDrawing(page);
+    }
+    page.setRotation(degrees(normalizeQuarterTurn(item.rotation)));
     const toPdf = (p: Point) => ({ x: item.cropX + p.x, y: item.cropY + item.height - p.y });
     for (const m of item.markups) {
       const size = markupContentSize(m);
@@ -249,21 +269,21 @@ export async function exportEditorPdf(sources: readonly EditorSource[], snapshot
       if (m.kind === "text") {
         const lines = wrapMarkupText(m.text, size.width, m.fontSize, font);
         lines.slice(0, Math.max(1, Math.floor(size.height / (m.fontSize * 1.2)))).forEach((line, index) => {
-          page!.drawText(line, { ...localToPdf({ x: 0, y: m.fontSize + index * m.fontSize * 1.2 }), rotate: degrees(-(m.rotation ?? 0)), size: m.fontSize, font, color });
+          page.drawText(line, { ...localToPdf({ x: 0, y: m.fontSize + index * m.fontSize * 1.2 }), rotate: degrees(-(m.rotation ?? 0)), size: m.fontSize, font, color });
         });
       } else if (m.kind === "highlight" || m.kind === "rectangle") {
-        page!.drawRectangle({ ...position, width: m.width, height: m.height, ...(m.kind === "highlight" ? { color, opacity: 0.3 } : { borderColor: color, borderWidth: m.strokeWidth }) });
+        page.drawRectangle({ ...position, width: m.width, height: m.height, ...(m.kind === "highlight" ? { color, opacity: 0.3 } : { borderColor: color, borderWidth: m.strokeWidth }) });
       } else if (m.kind === "ellipse") {
-        page!.drawEllipse({ ...toPdf({ x: m.x + m.width / 2, y: m.y + m.height / 2 }), xScale: m.width / 2, yScale: m.height / 2, borderColor: color, borderWidth: m.strokeWidth });
+        page.drawEllipse({ ...toPdf({ x: m.x + m.width / 2, y: m.y + m.height / 2 }), xScale: m.width / 2, yScale: m.height / 2, borderColor: color, borderWidth: m.strokeWidth });
       } else {
         for (const path of m.paths) {
           const points = path.map((p) => localToPdf({ x: p.x * size.width, y: p.y * size.height }));
-          if (points.length === 1) page!.drawCircle({ ...points[0], size: m.strokeWidth / 2, color });
-          for (let i = 1; i < points.length; i++) page!.drawLine({ start: points[i - 1]!, end: points[i]!, thickness: m.strokeWidth, color, lineCap: LineCapStyle.Round });
+          if (points.length === 1) page.drawCircle({ ...points[0], size: m.strokeWidth / 2, color });
+          for (let i = 1; i < points.length; i++) page.drawLine({ start: points[i - 1]!, end: points[i]!, thickness: m.strokeWidth, color, lineCap: LineCapStyle.Round });
           if (m.kind === "arrow" && points.length >= 2) {
             const start = points[0]!, end = points.at(-1)!;
             const angle = Math.atan2(end.y - start.y, end.x - start.x), length = Math.max(8, m.strokeWidth * 4);
-            for (const sign of [-1, 1]) page!.drawLine({ start: end, end: { x: end.x - length * Math.cos(angle + sign * Math.PI / 6), y: end.y - length * Math.sin(angle + sign * Math.PI / 6) }, thickness: m.strokeWidth, color, lineCap: LineCapStyle.Round });
+            for (const sign of [-1, 1]) page.drawLine({ start: end, end: { x: end.x - length * Math.cos(angle + sign * Math.PI / 6), y: end.y - length * Math.sin(angle + sign * Math.PI / 6) }, thickness: m.strokeWidth, color, lineCap: LineCapStyle.Round });
           }
         }
       }
